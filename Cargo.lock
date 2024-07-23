@@ -331,6 +331,7 @@ dependencies = [
  "env_logger",
  "log",
  "memcache",
+ "openssl",
  "redis",
  "serde",
  "serde_derive",
