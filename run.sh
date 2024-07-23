@@ -1,0 +1,5 @@
+export BETFAIR_APP_KEY="IUVl3raqjcnZaYI7"
+export BETFAIR_SESSION_TOKEN="Y22DWkAZ1Y9sYXBO5/90mNJeBTEguCUM9R6LAOoOTOU="
+export REDIS_BE_URL=redis://18.200.237.252:6479/
+cargo run --bin out
+

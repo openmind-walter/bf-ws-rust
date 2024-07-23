@@ -1,0 +1,36 @@
+[package]
+name = "ws"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "out"
+path = "src/main.rs"
+
+
+[[bin]]
+name = "regex"
+path = "src/regex_test.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+openssl = { version = "0.10", features = ["vendored"] }
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.23.1", features = ["native-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+env_logger = "0.11.3"
+futures-util = "0.3.30"
+url = "2.5.2"
+native-tls = "0.2.12"
+redis = { version = "0.25.4", features = ["json"] }
+chrono-tz = "0.9.0"
+chrono = "0.4.38"
+regex = "1.10.5"
+bf_model = { path = "../bf_model" }

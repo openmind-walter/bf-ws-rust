@@ -1,0 +1,929 @@
+{
+  "marketId": "1.230955748",
+  "marketName": "R1 1200m Mdn",
+  "marketStartTime": "2024-07-24T02:50:00.000Z",
+  "description": {
+    "persistenceEnabled": true,
+    "bspMarket": true,
+    "marketTime": "2024-07-24T02:50:00.000Z",
+    "suspendTime": "2024-07-24T02:50:00.000Z",
+    "bettingType": "ODDS",
+    "turnInPlayEnabled": true,
+    "marketType": "WIN",
+    "regulator": "MALTA LOTTERIES AND GAMBLING AUTHORITY",
+    "marketBaseRate": 2,
+    "discountAllowed": true,
+    "wallet": "UK wallet",
+    "rules": "<br><a href=\"https://www.betfair.com.au/hub/tools/betting-tools/betfair-starting-price-bsp/\" target=\"_blank\"><img src=\"https://www.betfair.com.au/images/starting-price.png\" alt=\"Betfair SP\" border=\"0\"></a> <a href=\"https://www.racingandsports.com.au/en/betfair-form/\" target=\"_blank\"><img src=\"https://www.betfair.com.au/images/theformhub.png\" alt=\"The Form Hub\" border=\"0\"></a><br><a href=\"https://www.betfair.com.au/hub/getting-started/the-basics/commissions-charges/\" target=\"_blank\"><img src=\"https://www.betfair.com.au/images/MBR-10percentage.png\" alt=\"10% Market Base Rate\" border=\"0\"></a><br><br><b>MARKET INFORMATION</b><br><br>For further information please see <a href=http://content.betfair.com/aboutus/content.asp?sWhichKey=Rules%20and%20Regulations#undefined.do style=color:0163ad; text-decoration: underline; target=_blank>Rules & Regs</a>.<br><br>Who will win this race? Betfair Non-Runner Rule applies. Reduction factors may be updated periodically at the discretion of Betfair based on trading in the market, but after approximately 5 minutes from scheduled ‘off’ time of a given race, they will be updated only in exceptional circumstances. Odds of matched bets will only be adjusted if there are ADDITIONAL non-runners after your bet is matched. This market will turn <b>IN PLAY</b> at the off with all unmatched bets cancelled once the Betfair SP reconciliation process has been completed. Betting will be suspended at the end of the race. This market will initially be settled on a First Past the Post basis. However we will re-settle all bets should the official result at the time of the \"weigh-in\" announcement differ from any initial settlement. Dead Heat rules apply.<br><br>This is a Racing NSW Turnover Charge market.<br><br><b>BSP (Betfair Starting Price) operates on this market</b>. For more information about setting a Starting Price odds limit  <a target=\"_blank\"  href=\"https://www.betfair.com.au/hub/betfair-starting-price-faqs/\">click here</a><br><br>This is a <a href=\"https://www.betfair.com.au/hub/cross-matching-on-exchange-markets/\" target=\"_blank\">cross-matching</a> market.<br><br><b>Customers should be aware that:</b><ol><li><b>transmissions described as \"live\" by some broadcasters may actually be delayed and that all in-play races are not necessarily televised;</b></li><li><b>the extent of any such delay may vary between customers, depending on the set-up through which they are receiving pictures or data.</b></li><li>information (such as jockey silks, saddlecloth numbers etc) is provided \"as is\" and is for guidance only. Betfair does not guarantee the accuracy of this information and use of it to place bets is entirely at your own risk.</li></ol><br>",
+    "rulesHasDate": true,
+    "raceType": "Flat",
+    "priceLadderDescription": {
+      "type": "CLASSIC"
+    }
+  },
+  "totalMatched": 0,
+  "runners": [
+    {
+      "selectionId": 71837192,
+      "runnerName": "1. Grassburn",
+      "handicap": 0,
+      "sortPriority": 1,
+      "metadata": {
+        "SIRE_NAME": "Per Incanto",
+        "CLOTH_NUMBER_ALPHA": "1",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Royal Blue White Disc Striped Sleeves Royal Blue Cap White Spot Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2165929.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "O'reilly",
+        "WEIGHT_VALUE": "59.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "14",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "USA",
+        "JOCKEY_NAME": "Kerrin Mcevoy",
+        "DAM_BRED": "NZ",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837192",
+        "CLOTH_NUMBER": "1",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Ciaron Maher",
+        "COLOUR_TYPE": "b",
+        "AGE": "3",
+        "DAMSIRE_BRED": "NZ",
+        "JOCKEY_CLAIM": null,
+        "FORM": "2264",
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "NZ",
+        "DAM_NAME": "Turf Fire",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "4",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837193,
+      "runnerName": "2. Sweet Patriot",
+      "handicap": 0,
+      "sortPriority": 2,
+      "metadata": {
+        "SIRE_NAME": "Starspangledbanner",
+        "CLOTH_NUMBER_ALPHA": "2",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Green White Vee Sleeves & Cap Green Pom Pom",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/1980752.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Lonhro",
+        "WEIGHT_VALUE": "59.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "14",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "Jaden Lloyd",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837193",
+        "CLOTH_NUMBER": "2",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Matthew Smith",
+        "COLOUR_TYPE": "br",
+        "AGE": "3",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": "3x42",
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Segolene",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "10",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837194,
+      "runnerName": "3. Minnehaha Falls",
+      "handicap": 0,
+      "sortPriority": 3,
+      "metadata": {
+        "SIRE_NAME": "Sacred Falls",
+        "CLOTH_NUMBER_ALPHA": "3",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "White Green & Royal Blue Waikato Stud Logo Striped Sleeves Quartered Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2081040.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Savabeel",
+        "WEIGHT_VALUE": "59",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "0",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "NZ",
+        "JOCKEY_NAME": "Regan Bayliss",
+        "DAM_BRED": "NZ",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837194",
+        "CLOTH_NUMBER": "3",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Annabel Neasham",
+        "COLOUR_TYPE": "bl",
+        "AGE": "3",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": null,
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "NZ",
+        "DAM_NAME": "Fabulist",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "7",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 4777055,
+      "runnerName": "4. Promiscuous Girl",
+      "handicap": 0,
+      "sortPriority": 4,
+      "metadata": {
+        "SIRE_NAME": "Dundeel",
+        "CLOTH_NUMBER_ALPHA": "4",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Sky Blue Black Checked Quarters Black Sleeves Checked Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2190278.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Street Boss",
+        "WEIGHT_VALUE": "59",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "0",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "NZ",
+        "JOCKEY_NAME": "Sam Clipperton",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "4777055",
+        "CLOTH_NUMBER": "4",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Chris Waller",
+        "COLOUR_TYPE": "b",
+        "AGE": "3",
+        "DAMSIRE_BRED": "USA",
+        "JOCKEY_CLAIM": null,
+        "FORM": null,
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Scarlet Billows",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "1",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837196,
+      "runnerName": "6. Red Hot Lizzie",
+      "handicap": 0,
+      "sortPriority": 5,
+      "metadata": {
+        "SIRE_NAME": "Hellbent",
+        "CLOTH_NUMBER_ALPHA": "6",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "White Dynamic Syndications Logo Red Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2067158.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Mearas",
+        "WEIGHT_VALUE": "58",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "347",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "Tim Clark",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837196",
+        "CLOTH_NUMBER": "6",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Ciaron Maher",
+        "COLOUR_TYPE": "b",
+        "AGE": "3",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": "6x",
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Anna Lizzie",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "8",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837197,
+      "runnerName": "7. Bauhinia",
+      "handicap": 0,
+      "sortPriority": 6,
+      "metadata": {
+        "SIRE_NAME": "Hellbent",
+        "CLOTH_NUMBER_ALPHA": "7",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Maroon White Diamond Yellow Armbands White Diamonds Yellow Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2190274.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Blackfriars",
+        "WEIGHT_VALUE": "56.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "0",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "Tommy Berry",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837197",
+        "CLOTH_NUMBER": "7",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "L & C Curtis",
+        "COLOUR_TYPE": "b",
+        "AGE": "2",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": null,
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Like A Butterfly",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "5",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 8889841,
+      "runnerName": "8. Havasu Falls",
+      "handicap": 0,
+      "sortPriority": 7,
+      "metadata": {
+        "SIRE_NAME": "Lonhro",
+        "CLOTH_NUMBER_ALPHA": "8",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Bottle Green White Checked Sleeves White Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2155665.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Redoute's Choice",
+        "WEIGHT_VALUE": "56.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "0",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "Tyler Schiller",
+        "DAM_BRED": "IRE",
+        "ADJUSTED_RATING": null,
+        "runnerId": "8889841",
+        "CLOTH_NUMBER": "8",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Annabel Neasham",
+        "COLOUR_TYPE": "br",
+        "AGE": "2",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": null,
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Arizona Belle",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "2",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837198,
+      "runnerName": "9. Montana Dawn",
+      "handicap": 0,
+      "sortPriority": 8,
+      "metadata": {
+        "SIRE_NAME": "American Pharoah",
+        "CLOTH_NUMBER_ALPHA": "9",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "White Lime Green & Aqua Vardy Thoroughbreds Logo Striped Sleeves Lime Green Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2105609.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "More Than Ready",
+        "WEIGHT_VALUE": "56.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "144",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "USA",
+        "JOCKEY_NAME": "Reece Jones",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837198",
+        "CLOTH_NUMBER": "9",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "John P Thompson",
+        "COLOUR_TYPE": "ch",
+        "AGE": "2",
+        "DAMSIRE_BRED": "USA",
+        "JOCKEY_CLAIM": null,
+        "FORM": "0x",
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Montana Sunset",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "6",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837199,
+      "runnerName": "10. Slick N Quick",
+      "handicap": 0,
+      "sortPriority": 9,
+      "metadata": {
+        "SIRE_NAME": "Pride Of Dubai",
+        "CLOTH_NUMBER_ALPHA": "10",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Black Gold Five Stars Stars Sleeves & Stars Cap",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2185984.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Northern Meteor",
+        "WEIGHT_VALUE": "56.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "0",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "Keagan Latham",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837199",
+        "CLOTH_NUMBER": "10",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Ciaron Maher",
+        "COLOUR_TYPE": "b",
+        "AGE": "2",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": null,
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Quick Feet",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "9",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837200,
+      "runnerName": "11. Zounaka",
+      "handicap": 0,
+      "sortPriority": 10,
+      "metadata": {
+        "SIRE_NAME": "Zousain",
+        "CLOTH_NUMBER_ALPHA": "11",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "White Purple Horseshoe Purple Sleeves White Stars Purple Cap White Horseshoes",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2140310.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Redoute's Choice",
+        "WEIGHT_VALUE": "56.5",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "144",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "Chad Schofield",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837200",
+        "CLOTH_NUMBER": "11",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "John P Thompson",
+        "COLOUR_TYPE": "b",
+        "AGE": "2",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": "0x",
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Renaka",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "12",
+        "WEIGHT_UNITS": "kg"
+      }
+    },
+    {
+      "selectionId": 71837201,
+      "runnerName": "12. Canpikapony",
+      "handicap": 0,
+      "sortPriority": 11,
+      "metadata": {
+        "SIRE_NAME": "Zousain",
+        "CLOTH_NUMBER_ALPHA": "12",
+        "OFFICIAL_RATING": null,
+        "COLOURS_DESCRIPTION": "Navy Sky Blue Diabolo White Sleeves Deep Navy Cap Sky Blue Collar",
+        "COLOURS_FILENAME": "c20240724-Canterbury (AUS)-T/2104594.png",
+        "FORECASTPRICE_DENOMINATOR": "0",
+        "DAMSIRE_NAME": "Hinchinbrook",
+        "WEIGHT_VALUE": "56",
+        "SEX_TYPE": "f",
+        "DAYS_SINCE_LAST_RUN": "140",
+        "WEARING": null,
+        "OWNER_NAME": null,
+        "DAM_YEAR_BORN": null,
+        "SIRE_BRED": "AUS",
+        "JOCKEY_NAME": "James Mcdonald",
+        "DAM_BRED": "AUS",
+        "ADJUSTED_RATING": null,
+        "runnerId": "71837201",
+        "CLOTH_NUMBER": "12",
+        "SIRE_YEAR_BORN": null,
+        "TRAINER_NAME": "Chris Waller",
+        "COLOUR_TYPE": "b",
+        "AGE": "2",
+        "DAMSIRE_BRED": "AUS",
+        "JOCKEY_CLAIM": null,
+        "FORM": "8x",
+        "FORECASTPRICE_NUMERATOR": "0",
+        "BRED": "AUS",
+        "DAM_NAME": "Leap Lively",
+        "DAMSIRE_YEAR_BORN": null,
+        "STALL_DRAW": "3",
+        "WEIGHT_UNITS": "kg"
+      }
+    }
+  ],
+  "eventType": {
+    "id": "7",
+    "name": "Horse Racing"
+  },
+  "event": {
+    "id": "33435306",
+    "name": "Canterbury (AUS) 24th Jul",
+    "countryCode": "AU",
+    "timezone": "Australia/Sydney",
+    "venue": "Canterbury",
+    "openDate": "2024-07-24T02:50:00.000Z"
+  },
+  "mc": {
+    "id": "1.230955748",
+    "st": 2,
+    "bd": 0,
+    "ipl": false,
+    "nw": 1,
+    "nar": 11,
+    "cm": false,
+    "rv": false,
+    "r": [
+      {
+        "id": 4777055,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            16,
+            15.5,
+            13,
+            10.5,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.06,
+            11.04,
+            26.68,
+            33.71,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            280,
+            180,
+            90
+          ],
+          "als": [
+            0.1,
+            0.57,
+            0.9,
+            0.9
+          ]
+        }
+      },
+      {
+        "id": 8889841,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            5,
+            4.9,
+            4.4,
+            3.95,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.1,
+            41.05,
+            94.18,
+            108.55,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            29,
+            19.5,
+            14.5
+          ],
+          "als": [
+            0.1,
+            5.71,
+            8.65,
+            5.93
+          ]
+        }
+      },
+      {
+        "id": 71837192,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            5.4,
+            5.3,
+            4.8,
+            4.3,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.1,
+            37.24,
+            84.27,
+            97.03,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            34,
+            22,
+            16
+          ],
+          "als": [
+            0.1,
+            4.85,
+            7.62,
+            5.33
+          ]
+        }
+      },
+      {
+        "id": 71837193,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            7.8,
+            7.6,
+            6.6,
+            5.8,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.06,
+            24.26,
+            57.18,
+            66.71,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            48,
+            29,
+            19.5
+          ],
+          "als": [
+            0.1,
+            3.4,
+            5.71,
+            4.32
+          ]
+        }
+      },
+      {
+        "id": 71837194,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            16,
+            15.5,
+            13,
+            10.5,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.06,
+            11.04,
+            26.68,
+            33.71,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            280,
+            180,
+            90
+          ],
+          "als": [
+            0.1,
+            0.57,
+            0.9,
+            0.9
+          ]
+        }
+      },
+      {
+        "id": 71837196,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            9.8,
+            9.6,
+            8.6,
+            7.6,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.04,
+            18.62,
+            42.13,
+            48.52,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            150,
+            75,
+            40
+          ],
+          "als": [
+            0.1,
+            1.08,
+            2.16,
+            2.05
+          ]
+        }
+      },
+      {
+        "id": 71837197,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            12,
+            11.5,
+            9.6,
+            8.6,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.03,
+            15.25,
+            37.24,
+            42.13,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            200,
+            100,
+            50
+          ],
+          "als": [
+            0.1,
+            0.8,
+            1.62,
+            1.63
+          ]
+        }
+      },
+      {
+        "id": 71837198,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            80,
+            55,
+            42,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            2.04,
+            5.93,
+            7.81,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            570,
+            470,
+            370,
+            300
+          ],
+          "als": [
+            0.28,
+            0.34,
+            0.22,
+            0.1
+          ]
+        }
+      },
+      {
+        "id": 71837199,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            30,
+            29,
+            24,
+            19.5,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.02,
+            5.72,
+            13.92,
+            17.31,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            400,
+            300,
+            200
+          ],
+          "als": [
+            0.4,
+            0.64,
+            0.4
+          ]
+        }
+      },
+      {
+        "id": 71837200,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            42,
+            40,
+            30,
+            25,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.02,
+            4.1,
+            11.04,
+            13.34,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            450,
+            350,
+            300,
+            250
+          ],
+          "als": [
+            0.36,
+            0.46,
+            0.1,
+            0.32
+          ]
+        }
+      },
+      {
+        "id": 71837201,
+        "h": 0,
+        "st": 2,
+        "af": 0,
+        "tm": 0,
+        "rd": "2024-07-24T02:50:00.000Z",
+        "ex": {
+          "abp": [
+            2.98,
+            2.96,
+            2.86,
+            2.76,
+            2,
+            1.02,
+            1.01
+          ],
+          "abs": [
+            0.22,
+            81.69,
+            172.16,
+            181.95,
+            2,
+            2,
+            148.38
+          ],
+          "alp": [
+            300,
+            13,
+            9.2,
+            7.2,
+            6.4
+          ],
+          "als": [
+            0.1,
+            13.33,
+            19.51,
+            12.9,
+            2.57
+          ]
+        }
+      }
+    ]
+  }
+}

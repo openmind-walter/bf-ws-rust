@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stream-controller-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: stream-controller
+        image: your-controller-image
+        env:
+        - name: NUM_STREAMS
+          value: "10" # Number of streams
+        command: ["./controller-script.sh"] # Script to determine and create worker jobs
+      restartPolicy: Never
+
+
+#controller-script.sh
+#!/bin/sh
+
+NUM_STREAMS=${NUM_STREAMS:-10}
+
+for i in $(seq 0 $(($NUM_STREAMS - 1))); do
+  kubectl create job stream-worker-$i --from=cronjob/stream-worker-template --env="STREAM_NAME=market_stream_$i"
+done
+
+
+
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: stream-worker-template
+spec:
+  schedule: "*/5 * * * *" # Schedule to run every 5 minutes
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: stream-worker
+            image: your-worker-image
+            env:
+            - name: STREAM_NAME
+              value: "" # Placeholder for stream name
+            command: ["./worker-script.sh"] # Script to process the stream
+          restartPolicy: OnFailure
+
+
+
+#!/bin/sh
+
+STREAM_NAME=${STREAM_NAME}
+
+if [ -z "$STREAM_NAME" ]; then
+  echo "STREAM_NAME not set"
+  exit 1
+fi
+
+echo "Processing stream: $STREAM_NAME"
+
+# Add your Redis stream processing logic here
+./process-stream $STREAM_NAME

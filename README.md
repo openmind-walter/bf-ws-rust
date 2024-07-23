@@ -1,2 +1,1 @@
-# bf-ws-rust
-Rust version of bf-ws
+# bf_ws_rust
