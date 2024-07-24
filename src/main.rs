@@ -8,11 +8,13 @@ use redis::RedisError;
 use redis::{Commands, RedisResult};
 use regex::Regex;
 use rustls::pki_types::ServerName;
+use rustls::RootCertStore;
 use tokio::io::AsyncBufReadExt;
 use tokio::io::AsyncWriteExt;
 use tokio::io::BufReader;
 use tokio_rustls::TlsConnector;
 // use rustls::ClientConfig;
+use rustls::client::danger::ServerCertVerified;
 use serde::Serialize;
 use serde_json::Value;
 use std::env;
@@ -20,7 +22,8 @@ use std::sync::Arc;
 use tokio::net::TcpStream;
 use tokio_rustls::rustls::ClientConfig;
 use tokio_rustls::TlsStream;
-use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use webpki::TrustAnchor;
+use webpki_roots::TLS_SERVER_ROOTS;
 
 #[derive(Serialize, Debug)]
 struct AuthenticationMessage<'a> {
@@ -76,7 +79,7 @@ async fn main() -> RedisResult<()> {
 
     let redis_be_url = env::var("REDIS_BE_URL").expect("REDIS_BE_URL not set");
     let client = redis::Client::open(redis_be_url)?;
-    let mut con = client.get_connection()?;
+    let con = client.get_connection()?;
 
     // let value: String = con.get("betfair_token_quote".to_string()).?;
     // println!("{}", value);
@@ -137,6 +140,21 @@ fn get_uk_date_time(utc_date_time: DateTime<Utc>) -> String {
     utc_date_time.with_timezone(&London).to_rfc3339()
 }
 
+// struct NoCertificateVerification;
+
+// impl rustls::client::ServerCertVerifier for NoCertificateVerification {
+//     fn verify_server_cert(
+//         &self,
+//         _roots: &RootCertStore,
+//         _presented_certs: &[rustls::Certificate],
+//         _hostname: &ServerName,
+//         _sct_list: &[u8],
+//     ) -> Result<rustls::ServerCertVerified, rustls::Error> {
+//         let _ = _presented_certs;
+//         Ok(rustls::ServerCertVerified::assertion())
+//     }
+// }
+
 async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
     // let app_key = env::var("BETFAIR_APP_KEY").expect("BETFAIR_APP_KEY not set");
     // let session_token = env::var("BETFAIR_SESSION_TOKEN").expect("BETFAIR_SESSION_TOKEN not set");
@@ -158,13 +176,29 @@ async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStrea
     println!("TLS connect starting");
 
     let mut roots = rustls::RootCertStore::empty();
+    // roots.add(webpki_roots::TLS_SERVER_ROOTS);
     for cert in rustls_native_certs::load_native_certs().expect("could not load platform certs") {
         roots.add(cert).unwrap();
     }
+
+    // for cert in webpki_roots::TLS_SERVER_ROOTS {
+    //     //().expect("could not load platform certs") {
+    //     roots.add(try_t);
+    //     // roots.add(cert).unwrap();
+    // }
+    // roots.extend(TLS_SERVER_ROOTS.iter().map(|ta| {
+    //     TrustAnchor::try_from_cert_der(ta)
+    //         // ta.subject,
+    //         // ta.subject_public_key_info,
+    //         // ta.name_constraints,
+    //     )
+    // }));
+
     let client_config = ClientConfig::builder()
         .with_root_certificates(roots)
-        .with_no_client_auth()
-        .dangerous();
+        .with_no_client_auth();
+
+    // .with_custom_certificate_verifier(Arc::new(NoCertificateVerification {}));
 
     let tls_config = Arc::new(client_config);
     let connector = TlsConnector::from(tls_config);
