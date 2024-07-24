@@ -163,7 +163,8 @@ async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStrea
     }
     let client_config = ClientConfig::builder()
         .with_root_certificates(roots)
-        .with_no_client_auth();
+        .with_no_client_auth()
+        .dangerous();
 
     let tls_config = Arc::new(client_config);
     let connector = TlsConnector::from(tls_config);
