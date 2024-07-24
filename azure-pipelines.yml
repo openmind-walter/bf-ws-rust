@@ -19,13 +19,9 @@ resources:
     type: github
     endpoint: multimatrixlimited
     name: multimatrixlimited/bf-model
-  - repository: bf-ws-rust
-    type: github
-    endpoint: multimatrixlimited
-    name: multimatrixlimited/bf-ws-rust
 
 steps:
-  - checkout: bf-ws-rust
+  - checkout: self
   - checkout: bf-model
   - script: |
       cd api

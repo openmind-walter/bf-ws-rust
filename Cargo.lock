@@ -2203,7 +2203,6 @@ dependencies = [
  "futures-util",
  "log",
  "native-tls",
- "openssl",
  "redis",
  "regex",
  "serde",
