@@ -175,11 +175,15 @@ async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStrea
     // }
     println!("TLS connect starting");
 
-    let mut roots = rustls::RootCertStore::empty();
-    // roots.add(webpki_roots::TLS_SERVER_ROOTS);
-    for cert in rustls_native_certs::load_native_certs().expect("could not load platform certs") {
-        roots.add(cert).unwrap();
-    }
+    // let mut roots = rustls::RootCertStore::empty();
+    // // roots.add(webpki_roots::TLS_SERVER_ROOTS);
+    // for cert in rustls_native_certs::load_native_certs().expect("could not load platform certs") {
+    //     roots.add(cert).unwrap();
+    // }
+
+    let root_store = RootCertStore {
+        roots: webpki_roots::TLS_SERVER_ROOTS.into(),
+    };
 
     // for cert in webpki_roots::TLS_SERVER_ROOTS {
     //     //().expect("could not load platform certs") {
@@ -195,7 +199,7 @@ async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStrea
     // }));
 
     let client_config = ClientConfig::builder()
-        .with_root_certificates(roots)
+        .with_root_certificates(root_store)
         .with_no_client_auth();
 
     // .with_custom_certificate_verifier(Arc::new(NoCertificateVerification {}));
