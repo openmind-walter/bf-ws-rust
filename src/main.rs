@@ -4,10 +4,12 @@ use chrono::Duration;
 use chrono_tz::Europe::London;
 use native_tls::TlsConnector;
 use native_tls::TlsStream;
+use redis::Connection;
 use redis::RedisError;
 use redis::{Commands, RedisResult};
 use regex::Regex;
 use serde::Serialize;
+use serde_json::Value;
 use std::env;
 use std::io::BufRead;
 use std::io::BufReader;
@@ -16,7 +18,7 @@ use std::net::TcpStream;
 use std::sync::Arc;
 use std::sync::Mutex;
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 struct AuthenticationMessage<'a> {
     op: &'a str,
     appKey: &'a str,
@@ -52,11 +54,35 @@ struct MarketSubscriptionMessage<'a> {
 #[tokio::main]
 async fn main() -> RedisResult<()> {
     env_logger::init();
-    let tls_stream = Arc::new(Mutex::new(connect_betfair_tls_stream().unwrap()));
+    let mut token: String = "".to_string();
+    {
+        let redis_fe_url = env::var("REDIS_FE_URL").expect("REDIS_FE_URL not set");
+        let client = redis::Client::open(redis_fe_url)?;
+        let mut con = client.get_connection()?;
+        let s_token = "betfair_token_quote".to_string();
+        // let token = Some(con.get("betfair_token_quote".to_string()).unwrap());
+        let exists: bool = con.exists(s_token.clone()).unwrap();
+        if !exists {
+            eprintln!("Token '{}' does not exist in Redis.", s_token);
+            return Ok(());
+        }
+        token = con.get(s_token).unwrap();
+    }
+    let betfair = &serde_json::from_str::<Value>(&token).unwrap()[0];
+
+    let redis_be_url = env::var("REDIS_BE_URL").expect("REDIS_BE_URL not set");
+    let client = redis::Client::open(redis_be_url)?;
+    let mut con = client.get_connection()?;
+
+    // let value: String = con.get("betfair_token_quote".to_string()).?;
+    // println!("{}", value);
+    let tls_stream = Arc::new(Mutex::new(
+        connect_betfair_tls_stream(betfair.clone()).unwrap(),
+    ));
 
     // Spawn the market subscription handler
     tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
-    let _ = subscribe(tls_stream.clone()).await;
+    let _ = subscribe(tls_stream.clone(), con).await;
     Ok(())
 }
 
@@ -111,18 +137,24 @@ fn get_uk_date_time(utc_date_time: DateTime<Utc>) -> String {
     utc_date_time.with_timezone(&London).to_rfc3339()
 }
 
-fn connect_betfair_tls_stream() -> Result<TlsStream<TcpStream>, String> {
-    let app_key = env::var("BETFAIR_APP_KEY").expect("BETFAIR_APP_KEY not set");
-    let session_token = env::var("BETFAIR_SESSION_TOKEN").expect("BETFAIR_SESSION_TOKEN not set");
+fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
+    // let app_key = env::var("BETFAIR_APP_KEY").expect("BETFAIR_APP_KEY not set");
+    // let session_token = env::var("BETFAIR_SESSION_TOKEN").expect("BETFAIR_SESSION_TOKEN not set");
 
+    let app_key = format!("{}", betfair.get("app_key").unwrap().as_str().unwrap());
+    let session = format!("{}", betfair.get("token").unwrap().as_str().unwrap());
     // Authenticate
     let auth_msg = AuthenticationMessage {
         op: "authentication",
         appKey: &app_key,
-        session: &session_token,
+        session: &session,
         id: 1,
     };
 
+    // println!("{:?}", auth_msg);
+    // if auth_msg.id == 1 {
+    //     panic!("Test");
+    // }
     println!("TLS connect starting");
 
     let connector = TlsConnector::new().unwrap();
@@ -152,11 +184,13 @@ fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
     }
     None
 }
-pub async fn subscribe(tls_stream: Arc<Mutex<TlsStream<TcpStream>>>) -> Result<(), RedisError> {
-    let redis_be_url = env::var("REDIS_BE_URL").expect("REDIS_BE_URL not set");
+pub async fn subscribe(
+    tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
+    mut con: Connection,
+) -> Result<(), RedisError> {
+    let single_stream = env::var("SINGLE_STREAM").unwrap_or_else(|_| "".to_string());
+    let stream = single_stream.clone();
 
-    let client = redis::Client::open(redis_be_url)?;
-    let mut con = client.get_connection()?;
     let _: () = con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
 
     let mut buf = String::new();
@@ -167,13 +201,20 @@ pub async fn subscribe(tls_stream: Arc<Mutex<TlsStream<TcpStream>>>) -> Result<(
     loop {
         stream_reader.read_line(&mut buf).unwrap();
         if buf.contains("mcm") == false {
-            println!("{}", buf);
+            if !buf.is_empty() {
+                println!("{}", buf);
+            }
             buf.clear();
             continue;
         }
         let id = extract_next_mc_id(&buf, &re).unwrap_or("ID not found".to_string());
 
-        let stream_name = get_stream_name(&id);
+        let stream_name = if !stream.clone().is_empty() {
+            stream.clone()
+        } else {
+            get_stream_name(&id)
+        };
+
         println!("<{}", &buf);
 
         let _ = con.xadd::<&str, &str, &str, String, String>(

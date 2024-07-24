@@ -7,7 +7,6 @@ edition = "2021"
 name = "out"
 path = "src/main.rs"
 
-
 [[bin]]
 name = "regex"
 path = "src/regex_test.rs"
