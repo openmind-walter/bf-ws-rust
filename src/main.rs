@@ -2,21 +2,28 @@ use bf_model::stream_key::get_stream_name;
 use chrono::prelude::*;
 use chrono::Duration;
 use chrono_tz::Europe::London;
-use native_tls::TlsConnector;
-use native_tls::TlsStream;
+use futures_util::lock::Mutex;
 use redis::Connection;
 use redis::RedisError;
 use redis::{Commands, RedisResult};
 use regex::Regex;
+use rustls::pki_types::ServerName;
+use rustls::RootCertStore;
+use tokio::io::AsyncBufReadExt;
+use tokio::io::AsyncWriteExt;
+use tokio::io::BufReader;
+use tokio_rustls::TlsConnector;
+// use rustls::ClientConfig;
+use rustls::client::danger::ServerCertVerified;
 use serde::Serialize;
 use serde_json::Value;
 use std::env;
-use std::io::BufRead;
-use std::io::BufReader;
-use std::io::Write;
-use std::net::TcpStream;
 use std::sync::Arc;
-use std::sync::Mutex;
+use tokio::net::TcpStream;
+use tokio_rustls::rustls::ClientConfig;
+use tokio_rustls::TlsStream;
+use webpki::TrustAnchor;
+use webpki_roots::TLS_SERVER_ROOTS;
 
 #[derive(Serialize, Debug)]
 struct AuthenticationMessage<'a> {
@@ -72,12 +79,12 @@ async fn main() -> RedisResult<()> {
 
     let redis_be_url = env::var("REDIS_BE_URL").expect("REDIS_BE_URL not set");
     let client = redis::Client::open(redis_be_url)?;
-    let mut con = client.get_connection()?;
+    let con = client.get_connection()?;
 
     // let value: String = con.get("betfair_token_quote".to_string()).?;
     // println!("{}", value);
     let tls_stream = Arc::new(Mutex::new(
-        connect_betfair_tls_stream(betfair.clone()).unwrap(),
+        connect_betfair_tls_stream(betfair.clone()).await.unwrap(),
     ));
 
     // Spawn the market subscription handler
@@ -91,10 +98,6 @@ async fn handle_market_subscriptions(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
 ) -> RedisResult<()> {
     println!("Waiting for Subscripition");
-    // let mut subscribed_markets = vec!["1.230774669".to_string()];
-    // let mut subscribed_markets: HashSet<String> = HashSet::new();
-    // subscribed_markets.insert("1.230774669".to_string());
-    // let market_ids_vec: Vec<String> = subscribed_markets.iter().cloned().collect();
     let allowd_betting_types: Vec<String> = vec![
         "ODDS".to_string(),
         "ASIAN_HANDICAP_SINGLE_LINE".to_string(),
@@ -112,23 +115,23 @@ async fn handle_market_subscriptions(
                     to: get_uk_date_time(Utc::now() + Duration::days(3)),
                 }
             },
-            eventTypeIds: vec![7],
+            eventTypeIds: vec![7, 4, 4339, 1, 2],
             marketBettingTypes: allowd_betting_types,
             // marketIds: market_ids_vec,
         },
         fromCurrency: "GBP".to_owned(),
-        numberOfMarketId: 10,
+        numberOfMarketId: 1000,
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
     };
     let market_subscription_payload = serde_json::to_string(&market_subscription_msg).unwrap();
     println!("{}", market_subscription_payload);
-    let mut stream = tls_stream.lock().unwrap();
-    stream
+    let mut stream = tls_stream.lock().await;
+    let _ = stream
         .write_all(market_subscription_payload.as_bytes())
-        .unwrap();
-    stream.write_all("\r\n".to_string().as_bytes()).unwrap();
+        .await;
+    let _ = stream.write_all("\r\n".to_string().as_bytes()).await;
 
     Ok(())
 }
@@ -137,7 +140,7 @@ fn get_uk_date_time(utc_date_time: DateTime<Utc>) -> String {
     utc_date_time.with_timezone(&London).to_rfc3339()
 }
 
-fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
+async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
     // let app_key = env::var("BETFAIR_APP_KEY").expect("BETFAIR_APP_KEY not set");
     // let session_token = env::var("BETFAIR_SESSION_TOKEN").expect("BETFAIR_SESSION_TOKEN not set");
 
@@ -156,23 +159,35 @@ fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, St
     //     panic!("Test");
     // }
     println!("TLS connect starting");
+    let root_store = RootCertStore {
+        roots: webpki_roots::TLS_SERVER_ROOTS.into(),
+    };
 
-    let connector = TlsConnector::new().unwrap();
-    let tcp_stream = match TcpStream::connect(&"stream-api.betfair.com:443") {
+    let client_config = ClientConfig::builder()
+        .with_root_certificates(root_store)
+        .with_no_client_auth();
+
+    let tls_config = Arc::new(client_config);
+    let connector = TlsConnector::from(tls_config);
+
+    // let connector = TlsConnector::new().unwrap();
+    let tcp_stream = match TcpStream::connect(&"stream-api.betfair.com:443").await {
         Ok(stream) => stream,
         Err(e) => return Err(e.to_string()),
     };
-    let mut tls_stream = match connector.connect(&"stream-api.betfair.com", tcp_stream) {
+
+    let domain = ServerName::try_from("stream-api.betfair.com").unwrap();
+    let mut tls_stream = match connector.connect(domain, tcp_stream).await {
         Ok(stream) => stream,
         Err(e) => return Err(e.to_string()),
     };
 
     let auth_payload = serde_json::to_string(&auth_msg).unwrap();
     println!("{}", auth_payload);
-    tls_stream.write_all(auth_payload.as_bytes()).unwrap();
-    tls_stream.write_all("\r\n".to_string().as_bytes()).unwrap();
+    let _ = tls_stream.write_all(auth_payload.as_bytes()).await;
+    let _ = tls_stream.write_all("\r\n".to_string().as_bytes()).await;
 
-    return Ok(tls_stream);
+    return Ok(tokio_rustls::TlsStream::Client(tls_stream));
 }
 
 fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
@@ -188,18 +203,18 @@ pub async fn subscribe(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
     mut con: Connection,
 ) -> Result<(), RedisError> {
-    let single_stream = env::var("SINGLE_STREAM").unwrap_or_else(|_| "".to_string());
-    let stream = single_stream.clone();
+    let stream_name = env::var("STREAM_NAME").unwrap_or_else(|_| "".to_string());
+    let stream = stream_name.clone();
 
     let _: () = con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
 
     let mut buf = String::new();
-    let mut stream_guard = tls_stream.lock().unwrap();
+    let mut stream_guard = tls_stream.lock().await;
     let mut stream_reader = BufReader::new(&mut *stream_guard);
     let re = Regex::new(r#""mc":\[\{"id":"([0-9]+\.[0-9]+)""#).unwrap();
 
     loop {
-        stream_reader.read_line(&mut buf).unwrap();
+        let _ = stream_reader.read_line(&mut buf).await;
         if buf.contains("mcm") == false {
             if !buf.is_empty() {
                 println!("{}", buf);
