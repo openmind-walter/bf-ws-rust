@@ -120,7 +120,7 @@ async fn handle_market_subscriptions(
             // marketIds: market_ids_vec,
         },
         fromCurrency: "GBP".to_owned(),
-        numberOfMarketId: 100,
+        numberOfMarketId: 1000,
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
