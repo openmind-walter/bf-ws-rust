@@ -38,6 +38,7 @@ pub struct MarketFilter {
     pub marketStartTime: TimeRange,
     pub eventTypeIds: Vec<i32>,
     pub marketBettingTypes: Vec<String>,
+    pub turnInPlayEnabled: Option<bool>,
 }
 
 #[derive(Serialize, Debug)]
@@ -104,7 +105,7 @@ async fn handle_market_subscriptions(
         "LINE".to_string(),
     ];
 
-    let market_ids = env::var("WS_MAX_MARKETS")
+    let max_markets = env::var("WS_MAX_MARKETS")
         .unwrap_or_else(|_| "10".to_string()) // Default to "10" if not set
         .parse::<u32>()
         .unwrap_or(10);
@@ -128,10 +129,11 @@ async fn handle_market_subscriptions(
             },
             eventTypeIds: event_type_ids,
             marketBettingTypes: allowd_betting_types,
+            turnInPlayEnabled: Some(true),
             // marketIds: market_ids_vec,
         },
         fromCurrency: "GBP".to_owned(),
-        numberOfMarketId: market_ids,
+        numberOfMarketId: max_markets,
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
