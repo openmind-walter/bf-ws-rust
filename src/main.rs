@@ -36,8 +36,9 @@ struct AuthenticationMessage<'a> {
 #[derive(Serialize, Debug)]
 pub struct MarketFilter {
     pub marketStartTime: TimeRange,
-    pub eventTypeIds: Vec<u32>,
+    pub eventTypeIds: Vec<i32>,
     pub marketBettingTypes: Vec<String>,
+    pub turnInPlayEnabled: Option<bool>,
 }
 
 #[derive(Serialize, Debug)]
@@ -104,7 +105,18 @@ async fn handle_market_subscriptions(
         "LINE".to_string(),
     ];
 
-    let market_subscription_msg = MarketSubscriptionMessage {
+    let max_markets = env::var("WS_MAX_MARKETS")
+        .unwrap_or_else(|_| "10".to_string()) // Default to "10" if not set
+        .parse::<u32>()
+        .unwrap_or(10);
+
+    let event_type_ids: Vec<i32> = env::var("WS_EVENT_TYPE_IDS")
+        .unwrap_or_else(|_| "7".to_string()) // Default to this set if not set  7,4,2,1,
+        .split(',')
+        .filter_map(|s| s.parse::<i32>().ok()) // Convert each part to an i32
+        .collect();
+
+    let market_subscription_msg: MarketSubscriptionMessage = MarketSubscriptionMessage {
         op: "marketSubscription",
         id: 1,
         eventTypeId: 7,
@@ -115,12 +127,13 @@ async fn handle_market_subscriptions(
                     to: get_uk_date_time(Utc::now() + Duration::days(3)),
                 }
             },
-            eventTypeIds: vec![7, 4, 4339, 1, 2],
+            eventTypeIds: event_type_ids,
             marketBettingTypes: allowd_betting_types,
+            turnInPlayEnabled: Some(true),
             // marketIds: market_ids_vec,
         },
         fromCurrency: "GBP".to_owned(),
-        numberOfMarketId: 1000,
+        numberOfMarketId: max_markets,
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
