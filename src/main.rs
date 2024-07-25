@@ -115,12 +115,12 @@ async fn handle_market_subscriptions(
                     to: get_uk_date_time(Utc::now() + Duration::days(3)),
                 }
             },
-            eventTypeIds: vec![7],
+            eventTypeIds: vec![7, 4, 4339, 1, 2],
             marketBettingTypes: allowd_betting_types,
             // marketIds: market_ids_vec,
         },
         fromCurrency: "GBP".to_owned(),
-        numberOfMarketId: 10,
+        numberOfMarketId: 100,
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
@@ -139,21 +139,6 @@ async fn handle_market_subscriptions(
 fn get_uk_date_time(utc_date_time: DateTime<Utc>) -> String {
     utc_date_time.with_timezone(&London).to_rfc3339()
 }
-
-// struct NoCertificateVerification;
-
-// impl rustls::client::ServerCertVerifier for NoCertificateVerification {
-//     fn verify_server_cert(
-//         &self,
-//         _roots: &RootCertStore,
-//         _presented_certs: &[rustls::Certificate],
-//         _hostname: &ServerName,
-//         _sct_list: &[u8],
-//     ) -> Result<rustls::ServerCertVerified, rustls::Error> {
-//         let _ = _presented_certs;
-//         Ok(rustls::ServerCertVerified::assertion())
-//     }
-// }
 
 async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
     // let app_key = env::var("BETFAIR_APP_KEY").expect("BETFAIR_APP_KEY not set");
@@ -174,35 +159,13 @@ async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStrea
     //     panic!("Test");
     // }
     println!("TLS connect starting");
-
-    // let mut roots = rustls::RootCertStore::empty();
-    // // roots.add(webpki_roots::TLS_SERVER_ROOTS);
-    // for cert in rustls_native_certs::load_native_certs().expect("could not load platform certs") {
-    //     roots.add(cert).unwrap();
-    // }
-
     let root_store = RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.into(),
     };
 
-    // for cert in webpki_roots::TLS_SERVER_ROOTS {
-    //     //().expect("could not load platform certs") {
-    //     roots.add(try_t);
-    //     // roots.add(cert).unwrap();
-    // }
-    // roots.extend(TLS_SERVER_ROOTS.iter().map(|ta| {
-    //     TrustAnchor::try_from_cert_der(ta)
-    //         // ta.subject,
-    //         // ta.subject_public_key_info,
-    //         // ta.name_constraints,
-    //     )
-    // }));
-
     let client_config = ClientConfig::builder()
         .with_root_certificates(root_store)
         .with_no_client_auth();
-
-    // .with_custom_certificate_verifier(Arc::new(NoCertificateVerification {}));
 
     let tls_config = Arc::new(client_config);
     let connector = TlsConnector::from(tls_config);
@@ -240,8 +203,8 @@ pub async fn subscribe(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
     mut con: Connection,
 ) -> Result<(), RedisError> {
-    let single_stream = env::var("SINGLE_STREAM").unwrap_or_else(|_| "".to_string());
-    let stream = single_stream.clone();
+    let stream_name = env::var("STREAM_NAME").unwrap_or_else(|_| "".to_string());
+    let stream = stream_name.clone();
 
     let _: () = con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
 
