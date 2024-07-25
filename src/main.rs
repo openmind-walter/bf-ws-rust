@@ -116,6 +116,8 @@ async fn handle_market_subscriptions(
         .filter_map(|s| s.parse::<i32>().ok()) // Convert each part to an i32
         .collect();
 
+    println!("MarketIds {:?}", event_type_ids);
+
     let market_subscription_msg: MarketSubscriptionMessage = MarketSubscriptionMessage {
         op: "marketSubscription",
         id: 1,
