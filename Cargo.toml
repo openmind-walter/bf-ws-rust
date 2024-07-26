@@ -22,7 +22,7 @@ codegen-units = 1
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-#openssl = { version = "0.10.64", features = ["vendored"] }
+openssl = { version = "0.10.64", features = ["vendored"] }
 tokio = { version = "1", features = ["full"] }
 tokio-tungstenite = { version = "0.23.1", features = ["rustls", "rustls-tls-native-roots"] }
 #tokio-tungstenite = { version = "0.23.0"}
