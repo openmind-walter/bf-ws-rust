@@ -358,6 +358,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 name = "bf-ws-rust"
 version = "0.1.0"
 dependencies = [
+ "bf_common_utils",
  "bf_model",
  "chrono",
  "chrono-tz",
@@ -377,6 +378,16 @@ dependencies = [
  "url",
  "webpki",
  "webpki-roots",
+]
+
+[[package]]
+name = "bf_common_utils"
+version = "0.1.0"
+dependencies = [
+ "bf_model",
+ "redis",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
