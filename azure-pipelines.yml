@@ -23,13 +23,9 @@ resources:
       type: github
       endpoint: multimatrixlimited
       name: multimatrixlimited/bf-common-utils
-    - repository: bf-ws-rust # The name used to reference this repository in the checkout step
-      type: github
-      endpoint: multimatrixlimited
-      name: multimatrixlimited/bf-ws-rust
 
 steps:
-  - checkout: bf-ws-rust
+  - checkout: self
   - checkout: bf-common-utils
   - checkout: bf-model
   - script: |

@@ -237,7 +237,7 @@ pub async fn subscribe(
     // let stream_name = env::var("STREAM_NAME").unwrap_or_default();
     // let stream = stream_name.clone();
     let n_shards = env::var("N_SHARDS")
-        .unwrap_or_else(|_| "10".to_string())
+        .unwrap_or_else(|_| "1".to_string())
         .parse::<usize>()
         .expect("Invalid number of shards");
     println!("Number of shards: {}", n_shards);
