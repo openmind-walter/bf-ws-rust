@@ -311,7 +311,7 @@ async fn process_message(message: Message, con: &mut Connection, n_shards: usize
         println!(
             "market_id: {} {}",
             market_change.market_id,
-            if market_change.img.unwrap() {
+            if !market_change.img.is_none() && market_change.img.unwrap() {
                 "Full"
             } else {
                 "Inc"
