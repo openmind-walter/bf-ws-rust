@@ -1,5 +1,6 @@
 use bf_common_utils::shard_key::get_shard_key_with_num;
 use bf_common_utils::shard_key::get_shard_stream;
+use bf_model::full_update::preprocess_json;
 use chrono::prelude::*;
 use chrono::Duration;
 use chrono_tz::Europe::London;
@@ -24,7 +25,7 @@ use tokio::net::TcpStream;
 use tokio_rustls::rustls::ClientConfig;
 use tokio_rustls::TlsStream;
 // use webpki_roots::TLS_SERVER_ROOTS;
-
+use bf_model::full_update::Message;
 #[derive(Serialize, Debug)]
 struct AuthenticationMessage<'a> {
     op: &'a str,
@@ -142,7 +143,7 @@ async fn handle_market_subscriptions(
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
-        segmentationEnabled: true,
+        segmentationEnabled: false,
     };
     let market_subscription_payload = serde_json::to_string(&market_subscription_msg).unwrap();
     println!("{}", market_subscription_payload);
@@ -215,10 +216,10 @@ async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStrea
     Ok(tokio_rustls::TlsStream::Client(tls_stream))
 }
 
-fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
-    re.captures(data)
-        .and_then(|caps| caps.get(1).map(|id| id.as_str().to_string()))
-}
+// fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
+//     re.captures(data)
+//         .and_then(|caps| caps.get(1).map(|id| id.as_str().to_string()))
+// }
 
 // fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
 //     // Regex to find the id next to "mc":[
@@ -245,7 +246,8 @@ pub async fn subscribe(
     // let _: () = con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
     // con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
 
-    let re = Regex::new(r#""mc":\[\{"id":"([0-9]+\.[0-9]+)""#).unwrap();
+    // Removing the following line the feed stops working.
+    let _re = Regex::new(r#""mc":\[\{"id":"([0-9]+\.[0-9]+)""#).unwrap();
 
     let mut buf = String::new();
     let mut stream_guard = tls_stream.lock().await;
@@ -260,7 +262,8 @@ pub async fn subscribe(
             buf.clear();
             continue;
         }
-        let id = extract_next_mc_id(&buf, &re).unwrap_or("ID not found".to_string());
+        process_buffer(&mut buf, &mut con, n_shards).await;
+        // let id = extract_next_mc_id(&buf, &re).unwrap_or("ID not found".to_string());
 
         // let current_stream_name = if !stream_name.is_empty() {
         //     &stream_name
@@ -268,14 +271,73 @@ pub async fn subscribe(
         //     &get_stream_name(&id)
         // };
 
-        println!("<{}", &buf);
+        // println!("<{}", &buf);
 
-        let _ = con.xadd::<_, _, _, String, String>(
-            // "bf_test_v2",
-            &get_shard_stream(&id, n_shards),
-            "*",
-            &[("data", buf.clone())],
-        );
+        // let _ = con.xadd::<_, _, _, String, String>(
+        //     // "bf_test_v2",
+        //     &get_shard_stream(&id, n_shards),
+        //     "*",
+        //     &[("data", buf.clone())],
+        // );
         buf.clear();
+    }
+}
+
+async fn process_buffer(buf: &mut String, con: &mut Connection, n_shards: usize) {
+    let mut start = 0;
+    let mut depth = 0;
+    let mut in_string = false;
+
+    for (i, c) in buf.char_indices() {
+        match c {
+            '{' if !in_string => {
+                if depth == 0 {
+                    start = i;
+                }
+                depth += 1;
+            }
+            '}' if !in_string => {
+                depth -= 1;
+                if depth == 0 {
+                    let json_str = &buf[start..=i];
+                    let msg = preprocess_json(json_str);
+                    match serde_json::from_str::<Message>(&msg) {
+                        Ok(message) => {
+                            process_message(message, con, n_shards).await;
+                        }
+                        Err(e) => {
+                            println!("{}", msg);
+                            println!("Failed to parse JSON message: {}", e);
+                        }
+                    }
+                }
+            }
+            '"' => {
+                if i == 0 || buf.as_bytes()[i - 1] != b'\\' {
+                    in_string = !in_string;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+async fn process_message(message: Message, con: &mut Connection, n_shards: usize) {
+    // println!("Received message with clk: {}", message.clk);
+
+    // println!("{:?}", serde_json::to_string(&message));
+
+    for mut market_change in message.mc {
+        // market_change.img = message.img;
+        // println!("{:?}", serde_json::to_string(&message));
+        let serialized =
+            serde_json::to_string(&market_change).expect("Failed to serialize market change");
+        let market_id = format!("bf_{}", &market_change.market_id);
+        let shard_stream = get_shard_stream(&market_id, n_shards);
+        let _: redis::RedisResult<()> = con.xadd(&shard_stream, "*", &[("data", &serialized)]);
+        println!(
+            "market_id: {} {:?}",
+            market_change.market_id, market_change.img
+        );
     }
 }
