@@ -1,4 +1,5 @@
-use bf_model::stream_key::get_stream_name;
+use bf_common_utils::shard_key::get_shard_key_with_num;
+use bf_common_utils::shard_key::get_shard_stream;
 use chrono::prelude::*;
 use chrono::Duration;
 use chrono_tz::Europe::London;
@@ -49,13 +50,14 @@ pub struct TimeRange {
 struct MarketSubscriptionMessage<'a> {
     pub op: &'a str,
     pub id: u64,
-    pub eventTypeId: u32,
+    // pub eventTypeId: u32,
     pub marketFilter: MarketFilter,
     pub fromCurrency: String,
     pub numberOfMarketId: u32,
     pub targetCurrency: String,
     pub streamingConflateRate: u32,
     pub streamingHartbeatRate: u32,
+    pub segmentationEnabled: bool,
 }
 
 #[tokio::main]
@@ -122,7 +124,7 @@ async fn handle_market_subscriptions(
     let market_subscription_msg: MarketSubscriptionMessage = MarketSubscriptionMessage {
         op: "marketSubscription",
         id: 1,
-        eventTypeId: 7,
+        // eventTypeId: 7,
         marketFilter: MarketFilter {
             marketStartTime: {
                 TimeRange {
@@ -140,6 +142,7 @@ async fn handle_market_subscriptions(
         targetCurrency: "USD".to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
+        segmentationEnabled: true,
     };
     let market_subscription_payload = serde_json::to_string(&market_subscription_msg).unwrap();
     println!("{}", market_subscription_payload);
@@ -226,12 +229,18 @@ fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
 //     }
 //     None
 // }
+
 pub async fn subscribe(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
     mut con: Connection,
 ) -> Result<(), RedisError> {
-    let stream_name = env::var("STREAM_NAME").unwrap_or_default();
+    // let stream_name = env::var("STREAM_NAME").unwrap_or_default();
     // let stream = stream_name.clone();
+    let n_shards = env::var("N_SHARDS")
+        .unwrap_or_else(|_| "1".to_string())
+        .parse::<usize>()
+        .expect("Invalid number of shards");
+    println!("Number of shards: {}", n_shards);
 
     // let _: () = con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
     // con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
@@ -253,17 +262,17 @@ pub async fn subscribe(
         }
         let id = extract_next_mc_id(&buf, &re).unwrap_or("ID not found".to_string());
 
-        let current_stream_name = if !stream_name.is_empty() {
-            &stream_name
-        } else {
-            &get_stream_name(&id)
-        };
+        // let current_stream_name = if !stream_name.is_empty() {
+        //     &stream_name
+        // } else {
+        //     &get_stream_name(&id)
+        // };
 
         println!("<{}", &buf);
 
         let _ = con.xadd::<_, _, _, String, String>(
             // "bf_test_v2",
-            &current_stream_name,
+            &get_shard_stream(&id, n_shards),
             "*",
             &[("data", buf.clone())],
         );

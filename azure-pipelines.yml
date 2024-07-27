@@ -19,20 +19,22 @@ resources:
       type: github
       endpoint: multimatrixlimited
       name: multimatrixlimited/bf-model
-    - repository: bf-ws-rust # The name used to reference this repository in the checkout step
+    - repository: bf-common-utils # The name used to reference this repository in the checkout step
       type: github
       endpoint: multimatrixlimited
-      name: multimatrixlimited/bf-ws-rust
+      name: multimatrixlimited/bf-common-utils
 
 steps:
-  - checkout: bf-ws-rust
+  - checkout: self
+  - checkout: bf-common-utils
   - checkout: bf-model
   - script: |
-      cd api
+      cd bf-ws-rust
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
+      cd -
   - task: Bash@3
     inputs:
       targetType: "inline"
