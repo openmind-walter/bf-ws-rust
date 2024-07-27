@@ -65,7 +65,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init();
 
     // Retrieve and parse the token from Redis
-    let tls_stream = {
+    let betfair = {
         let redis_fe_url = env::var("REDIS_FE_URL")?;
         let client = redis::Client::open(redis_fe_url)?;
         let mut con = client.get_async_connection().await?;
@@ -77,12 +77,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let token: Option<String> = con.get(&s_token).await?;
         drop(con);
-        let betfair = &serde_json::from_str::<Value>(&token.unwrap())?[0];
-        Arc::new(Mutex::new(
-            connect_betfair_tls_stream(betfair.clone()).await?,
-        ))
+        &serde_json::from_str::<Value>(&token.unwrap())?[0]
     };
 
+    let tls_stream = Arc::new(Mutex::new(
+        connect_betfair_tls_stream(betfair.clone()).await?,
+    ));
     // Connect to Betfair and create a TLS stream
     let redis_be_url = env::var("REDIS_BE_URL")?;
     let client = redis::Client::open(redis_be_url)?;
@@ -253,6 +253,9 @@ pub async fn subscribe(
 
     loop {
         let _ = stream_reader.read_line(&mut buf).await;
+        if buf.contains("FAILURE") {
+            panic!("{}", &buf);
+        }
         if !buf.contains("mcm") {
             if !buf.is_empty() {
                 println!("{}", buf);

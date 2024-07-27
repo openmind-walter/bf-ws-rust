@@ -1,4 +1,3 @@
-use bf_common_utils::shard_key::get_shard_key_with_num;
 use bf_common_utils::shard_key::get_shard_stream;
 use bf_model::full_update::preprocess_json;
 use chrono::prelude::*;
@@ -235,16 +234,11 @@ pub async fn subscribe(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
     mut con: Connection,
 ) -> Result<(), RedisError> {
-    // let stream_name = env::var("STREAM_NAME").unwrap_or_default();
-    // let stream = stream_name.clone();
     let n_shards = env::var("N_SHARDS")
         .unwrap_or_else(|_| "1".to_string())
         .parse::<usize>()
         .expect("Invalid number of shards");
     println!("Number of shards: {}", n_shards);
-
-    // let _: () = con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
-    // con.xtrim("bf_test_v2", redis::streams::StreamMaxlen::Equals(0))?;
 
     // Removing the following line the feed stops working.
     let _re = Regex::new(r#""mc":\[\{"id":"([0-9]+\.[0-9]+)""#).unwrap();
@@ -263,22 +257,7 @@ pub async fn subscribe(
             continue;
         }
         process_buffer(&mut buf, &mut con, n_shards).await;
-        // let id = extract_next_mc_id(&buf, &re).unwrap_or("ID not found".to_string());
 
-        // let current_stream_name = if !stream_name.is_empty() {
-        //     &stream_name
-        // } else {
-        //     &get_stream_name(&id)
-        // };
-
-        // println!("<{}", &buf);
-
-        // let _ = con.xadd::<_, _, _, String, String>(
-        //     // "bf_test_v2",
-        //     &get_shard_stream(&id, n_shards),
-        //     "*",
-        //     &[("data", buf.clone())],
-        // );
         buf.clear();
     }
 }
@@ -323,21 +302,20 @@ async fn process_buffer(buf: &mut String, con: &mut Connection, n_shards: usize)
 }
 
 async fn process_message(message: Message, con: &mut Connection, n_shards: usize) {
-    // println!("Received message with clk: {}", message.clk);
-
-    // println!("{:?}", serde_json::to_string(&message));
-
-    for mut market_change in message.mc {
-        // market_change.img = message.img;
-        // println!("{:?}", serde_json::to_string(&message));
+    for market_change in message.mc {
         let serialized =
             serde_json::to_string(&market_change).expect("Failed to serialize market change");
         let market_id = format!("bf_{}", &market_change.market_id);
         let shard_stream = get_shard_stream(&market_id, n_shards);
         let _: redis::RedisResult<()> = con.xadd(&shard_stream, "*", &[("data", &serialized)]);
         println!(
-            "market_id: {} {:?}",
-            market_change.market_id, market_change.img
+            "market_id: {} {}",
+            market_change.market_id,
+            if market_change.img.unwrap() {
+                "Full"
+            } else {
+                "Inc"
+            }
         );
     }
 }
