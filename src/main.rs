@@ -4,6 +4,7 @@ use chrono::prelude::*;
 use chrono::Duration;
 use chrono_tz::Europe::London;
 use futures_util::lock::Mutex;
+use futures_util::StreamExt;
 use redis::AsyncCommands;
 use redis::Connection;
 use redis::RedisError;
@@ -25,6 +26,12 @@ use tokio_rustls::rustls::ClientConfig;
 use tokio_rustls::TlsStream;
 // use webpki_roots::TLS_SERVER_ROOTS;
 use bf_model::full_update::Message;
+
+#[derive(Clone)]
+struct AppState {
+    redis_client: redis::Client,
+}
+
 #[derive(Serialize, Debug)]
 struct AuthenticationMessage<'a> {
     op: &'a str,
@@ -88,7 +95,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = redis::Client::open(redis_be_url)?;
     let con = client.get_connection()?;
 
-    // Spawn the market subscription handler
+    let redis_client = redis::Client::open("redis://127.0.0.1/").unwrap();
+    let state = Arc::new(AppState { redis_client });
+
+    // Clone the state and spawn the subscribe_to_redis_topics task
+    let state_clone = Arc::clone(&state);
+    tokio::spawn(async move {
+        subscribe_to_redis_topics(state_clone).await;
+    });
+
     tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
 
     // Run the subscription task
@@ -318,4 +333,52 @@ async fn process_message(message: Message, con: &mut Connection, n_shards: usize
             }
         );
     }
+}
+
+async fn subscribe_to_redis_topics(state: Arc<AppState>) {
+    let con = state
+        .redis_client
+        .get_async_connection()
+        .await
+        .unwrap_or_else(|e| {
+            panic!("Failed to get Redis connection: {}", e);
+        });
+
+    let mut pubsub = con.into_pubsub();
+
+    // List of topics to subscribe
+    let topics = vec!["BF_CHANGES"];
+
+    // Subscribe to initial topics
+    for topic in topics.iter().map(|s| s.trim()) {
+        if let Err(e) = pubsub.subscribe(topic).await {
+            eprintln!("Failed to subscribe to topic '{}': {}", topic, e);
+        } else {
+            println!("Subscribed to {}", topic);
+        }
+    }
+
+    loop {
+        let mut on_message = pubsub.on_message();
+        while let Some(msg) = on_message.next().await {
+            match handle_message(msg).await {
+                Ok(_) => (),
+                Err(e) => eprintln!("Error handling message: {}", e),
+            }
+        }
+    }
+}
+
+async fn handle_message(msg: redis::Msg) -> Result<(), String> {
+    let payload: String = msg
+        .get_payload()
+        .map_err(|e| format!("Failed to get payload: {}", e))?;
+    let channel = msg.get_channel_name();
+
+    if channel == "BF_CHANGES" {
+        println!("BF_CHANGES {} {}", channel, payload);
+        return Err("Exiting...".to_string());
+    }
+
+    Ok(())
 }
