@@ -14,7 +14,7 @@ variables:
   isMain: $[eq(variables['Build.SourceBranchName'], 'main')]
   # MAINREPO: 'bf-ws-rust'
   BRANCH: '$(Build.SourceBranchName)' # This should be the branch name of the triggering repository
-  BFMODEL: 'bf-model'
+#  BFMODEL: 'bf-model'
   BFCOMMONUTILS: 'bf-common-utils'
 
 # resources:
@@ -77,16 +77,16 @@ jobs:
       # Example usage
       repo1=$(Build.Repository.Name)
       branch1=$(Build.SourceBranchName)
-      repo2=$(BFMODEL)
-      repo3=$(BFCOMMONUTILS)
+#      repo2=$(BFMODEL)
+      repo2=$(BFCOMMONUTILS)
 
+#      common_branch_repo2=$(get_common_branch "$repo1" "$branch1" "$repo2")
       common_branch_repo2=$(get_common_branch "$repo1" "$branch1" "$repo2")
-      common_branch_repo3=$(get_common_branch "$repo1" "$branch1" "$repo3")
 
       echo "##vso[task.setvariable variable=branchName_${repo2}];${common_branch_repo2}"
-      echo "##vso[task.setvariable variable=branchName_${repo3}];${common_branch_repo3}"
-      echo "##vso[task.setvariable variable=branchName_${repo4}];${common_branch_repo4}"
-      echo "##vso[task.setvariable variable=branchName_${repo5}];${common_branch_repo5}"
+#      echo "##vso[task.setvariable variable=branchName_${repo3}];${common_branch_repo3}"
+ #     echo "##vso[task.setvariable variable=branchName_${repo4}];${common_branch_repo4}"
+ #     echo "##vso[task.setvariable variable=branchName_${repo5}];${common_branch_repo5}"
     displayName: 'Determine common branches'
 
 - job: CheckoutRepositories
@@ -95,10 +95,10 @@ jobs:
   steps:
   - checkout: self
 
-  - script: |
-      git clone --branch $(branchName_bf-model) https://github.com/multimatrixlimited/$(BFMODEL).git bf-model
-    displayName: 'Checkout bf-model repository'
-    workingDirectory: $(Build.SourcesDirectory)
+  # - script: |
+  #     git clone --branch $(branchName_bf-model) https://github.com/multimatrixlimited/$(BFMODEL).git bf-model
+  #   displayName: 'Checkout bf-model repository'
+  #   workingDirectory: $(Build.SourcesDirectory)
 
   - script: |
       git clone --branch $(branchName_bf-common-utils) https://github.com/multimatrixlimited/$(BFCOMMONUTILS).git bf-common-utils
