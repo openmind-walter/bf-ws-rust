@@ -77,16 +77,11 @@ jobs:
       # Example usage
       repo1=$(Build.Repository.Name)
       branch1=$(Build.SourceBranchName)
-#      repo2=$(BFMODEL)
       repo2=$(BFCOMMONUTILS)
 
-#      common_branch_repo2=$(get_common_branch "$repo1" "$branch1" "$repo2")
       common_branch_repo2=$(get_common_branch "$repo1" "$branch1" "$repo2")
 
       echo "##vso[task.setvariable variable=branchName_${repo2}];${common_branch_repo2}"
-#      echo "##vso[task.setvariable variable=branchName_${repo3}];${common_branch_repo3}"
- #     echo "##vso[task.setvariable variable=branchName_${repo4}];${common_branch_repo4}"
- #     echo "##vso[task.setvariable variable=branchName_${repo5}];${common_branch_repo5}"
     displayName: 'Determine common branches'
 
 - job: CheckoutRepositories
