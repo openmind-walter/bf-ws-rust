@@ -17,16 +17,16 @@ variables:
 #  BFMODEL: 'bf-model'
   BFCOMMONUTILS: 'bf-common-utils'
 
-# resources:
-#   repositories:
-#     - repository: bf-model # The name used to reference this repository in the checkout step
-#       type: github
-#       endpoint: multimatrixlimited
-#       name: multimatrixlimited/bf-model
-#     - repository: bf-common-utils # The name used to reference this repository in the checkout step
-#       type: github
-#       endpoint: multimatrixlimited
-#       name: multimatrixlimited/bf-common-utils
+resources:
+  repositories:
+    - repository: bf-model # The name used to reference this repository in the checkout step
+      type: github
+      endpoint: multimatrixlimited
+      name: multimatrixlimited/bf-model
+    - repository: bf-common-utils # The name used to reference this repository in the checkout step
+      type: github
+      endpoint: multimatrixlimited
+      name: multimatrixlimited/bf-common-utils
 
 jobs:
 - job: DetermineBranches
