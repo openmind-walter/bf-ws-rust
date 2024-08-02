@@ -143,8 +143,8 @@ async fn handle_market_subscriptions(
         marketFilter: MarketFilter {
             marketStartTime: {
                 TimeRange {
-                    from: get_date_time(Utc::now()),
-                    to: get_date_time(Utc::now() + Duration::days(3)),
+                    from: get_date_time(Utc::now(), true),
+                    to: get_date_time(Utc::now() + Duration::days(3), false),
                 }
             },
             eventTypeIds: event_type_ids,
@@ -170,15 +170,14 @@ async fn handle_market_subscriptions(
     Ok(())
 }
 
-fn get_date_time(utc_date_time: DateTime<Utc>) -> String {
+fn get_date_time(utc_date_time: DateTime<Utc>, b_midnight: bool) -> String {
+    if !b_midnight {
+        return utc_date_time.to_rfc3339();
+    }
+    // Create a NaiveDateTime with midnight time
     let date = utc_date_time.date_naive();
     let naive_midnight = NaiveDateTime::new(date, chrono::NaiveTime::from_hms(0, 0, 0));
-
-    // Convert to DateTime<Utc>
     DateTime::<Utc>::from_utc(naive_midnight, Utc).to_rfc3339()
-
-    // utc_date_time.to_rfc3339()
-    // utc_date_time.with_timezone(&London).to_rfc3339()
 }
 
 async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
