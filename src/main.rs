@@ -2,7 +2,7 @@ use bf_common_utils::shard_key::get_shard_stream;
 use bf_model::full_update::preprocess_json;
 use chrono::prelude::*;
 use chrono::Duration;
-use chrono_tz::Europe::London;
+// use chrono_tz::GMT::UTC;
 use futures_util::lock::Mutex;
 use futures_util::StreamExt;
 use redis::AsyncCommands;
@@ -171,7 +171,8 @@ async fn handle_market_subscriptions(
 }
 
 fn get_uk_date_time(utc_date_time: DateTime<Utc>) -> String {
-    utc_date_time.with_timezone(&London).to_rfc3339()
+    utc_date_time.to_rfc3339()
+    // utc_date_time.with_timezone(&London).to_rfc3339()
 }
 
 async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
