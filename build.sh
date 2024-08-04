@@ -1,4 +1,3 @@
 cp Dockerfile ..
 cd ..
-docker build . -t bf-ws-rust:latest
-
+docker build . -t $1
