@@ -1,4 +1,4 @@
-:trigger:
+trigger:
   branches:
     include:
     - "*"
@@ -35,13 +35,14 @@ steps:
     repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
     repository_name=dev-$repo_name
     echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
+    ./build.sh $(REPOSITORY_NAME):latest
     cd -
-- task: Bash@3
-  inputs:
-    targetType: "inline"
-    script: |
-      cd bf-ws-rust
-      ./build.sh $(REPOSITORY_NAME):latest
+# - task: Bash@3
+#   inputs:
+#     targetType: "inline"
+#     script: |
+#       cd bf-ws-rust
+#       ./build.sh $(REPOSITORY_NAME):latest
 - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
   - task: ECRPushImage@1
     inputs:
