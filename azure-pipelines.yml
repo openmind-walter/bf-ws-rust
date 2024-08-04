@@ -35,7 +35,7 @@ steps:
     repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
     repository_name=dev-$repo_name
     echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
-    ./build.sh $(REPOSITORY_NAME):latest
+    ./build.sh ${REPOSITORY_NAME}:latest
     cd -
 # - task: Bash@3
 #   inputs:
