@@ -73,7 +73,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Retrieve and parse the token from Redis
     let tls_stream = {
-        let redis_fe_url = env::var("REDIS_FE_URL")?;
+        let redis_fe_url = env::var("REDIS_BE_URL")?;
         let client = redis::Client::open(redis_fe_url)?;
         let mut con = client.get_async_connection().await?;
 
@@ -92,11 +92,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Connect to Betfair and create a TLS stream
     let redis_be_url = env::var("REDIS_BE_URL")?;
-    let client = redis::Client::open(redis_be_url)?;
-    let con = client.get_connection()?;
+    // let client = redis::Client::open(redis_be_url.to_string())?;
 
-    let redis_client = redis::Client::open("redis://127.0.0.1/").unwrap();
-    let state = Arc::new(AppState { redis_client });
+    // let redis_fe_url = env::var("REDIS_FE_URL")?;
+    // let con = client.get_connection()?;
+
+    let redis_be_client = redis::Client::open(redis_be_url).unwrap();
+    let state = Arc::new(AppState {
+        redis_client: redis_be_client,
+    });
 
     // Clone the state and spawn the subscribe_to_redis_topics task
     let state_clone = Arc::clone(&state);
@@ -107,6 +111,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
 
     // Run the subscription task
+    let redis_fe_url = env::var("REDIS_FE_URL")?;
+    let redis_fe_client = redis::Client::open(redis_fe_url).unwrap();
+    let con = redis_fe_client.get_connection()?;
+
     subscribe(tls_stream.clone(), con).await?;
 
     Ok(())
@@ -369,7 +377,7 @@ async fn subscribe_to_redis_topics(state: Arc<AppState>) {
         while let Some(msg) = on_message.next().await {
             match handle_message(msg).await {
                 Ok(_) => (),
-                Err(e) => eprintln!("Error handling message: {}", e),
+                Err(e) => panic!("Error handling message: {}", e),
             }
         }
     }
