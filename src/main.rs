@@ -111,7 +111,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
 
     // Run the subscription task
-    let redis_fe_url = env::var("REDIS_FE_URL")?;
+    let redis_fe_url = env::var("REDIS_BE_URL")?;
     let redis_fe_client = redis::Client::open(redis_fe_url).unwrap();
     let con = redis_fe_client.get_connection()?;
 
