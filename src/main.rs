@@ -337,6 +337,14 @@ async fn process_message(message: Message, con: &mut Connection, n_shards: usize
         let market_id = format!("bf_{}", &market_change.market_id);
         let shard_stream = get_shard_stream(&market_id, n_shards);
         let _: redis::RedisResult<()> = con.xadd(&shard_stream, "*", &[("data", &serialized)]);
+        print!(
+            "{}",
+            if !market_change.img.is_none() && market_change.img.unwrap() {
+                "*"
+            } else {
+                "."
+            }
+        );
         // println!(
         //     "market_id: {} {}",
         //     market_change.market_id,
