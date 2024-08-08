@@ -398,8 +398,8 @@ async fn handle_message(msg: redis::Msg) -> Result<(), String> {
     let channel = msg.get_channel_name();
 
     if channel == "BF_CHANGES" {
-        println!("BF_CHANGES {} {}", channel, payload);
-        return Err("Exiting...".to_string());
+        eprintln!("BF_CHANGES {} {}", channel, payload);
+        panic!("Exiting...due to BF_CHANGES");
     }
 
     Ok(())
