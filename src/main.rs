@@ -50,7 +50,7 @@ pub struct MarketFilter {
 
 #[derive(Serialize, Debug)]
 pub struct TimeRange {
-    pub from: String,
+    // pub from: String,
     pub to: String,
 }
 #[derive(Serialize)]
@@ -151,7 +151,7 @@ async fn handle_market_subscriptions(
         marketFilter: MarketFilter {
             marketStartTime: {
                 TimeRange {
-                    from: get_date_time(Utc::now(), true),
+                    // from: get_date_time(Utc::now(), true),
                     to: get_date_time(Utc::now() + Duration::days(3), false),
                 }
             },
@@ -340,9 +340,9 @@ async fn process_message(message: Message, con: &mut Connection, n_shards: usize
         println!(
             "{}",
             if !market_change.img.is_none() && market_change.img.unwrap() {
-                "I"
-            } else {
                 "F"
+            } else {
+                "I"
             }
         );
         // println!(
