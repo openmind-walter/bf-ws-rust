@@ -8,10 +8,6 @@ name = "out"
 path = "src/main.rs"
 
 [[bin]]
-name = "old"
-path = "src/old.rs"
-
-[[bin]]
 name = "regex"
 path = "src/regex_test.rs"
 
@@ -26,28 +22,16 @@ codegen-units = 1
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-openssl = { version = "0.10.64", features = ["vendored"] }
+#openssl = { version = "0.10.64", features = ["vendored"] }
 tokio = { version = "1", features = ["full"] }
-tokio-tungstenite = { version = "0.23.1", features = ["rustls", "rustls-tls-native-roots"] }
-#tokio-tungstenite = { version = "0.23.0"}
-#, features = ["native-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0"
-log = "0.4"
-env_logger = "0.11.3"
 futures-util = "0.3.30"
 url = "2.5.2"
-native-tls = "0.2.12"
 redis = { version = "0.25.4", features = ["json"] }
 chrono-tz = "0.9.0"
 chrono = "0.4.38"
 regex = "1.10.5"
 bf_model = { path = "../bf-model" }
 bf_common_utils = { path = "../bf-common-utils" }
-#tokio-rustls = "0.26.0"
-rustls = "0.23"
-webpki = "0.22.4"
-#rustls-native-certs = "0.7.1"
 tokio-rustls = "0.26.0"
-webpki-roots = "0.26.3"
-rustls-native-certs = "0.7.1"

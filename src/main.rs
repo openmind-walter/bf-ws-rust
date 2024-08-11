@@ -1,3 +1,4 @@
+use bf_common_utils::get_bf_auth::{connect_betfair_tls_stream, get_bf_auth};
 use bf_common_utils::shard_key::get_shard_stream;
 use bf_model::full_update::preprocess_json;
 use chrono::prelude::*;
@@ -5,40 +6,38 @@ use chrono::Duration;
 // use chrono_tz::GMT::UTC;
 use futures_util::lock::Mutex;
 use futures_util::StreamExt;
-use redis::AsyncCommands;
-use redis::Connection;
-use redis::RedisError;
-use redis::{Commands, RedisResult};
+//use redis::AsyncCommands;
+// use redis::Connection;
+// use redis::RedisError;
+use redis::{Commands, Connection, RedisError, RedisResult};
 use regex::Regex;
-use rustls::pki_types::ServerName;
-use rustls::RootCertStore;
-use tokio::io::AsyncBufReadExt;
-use tokio::io::AsyncWriteExt;
-use tokio::io::BufReader;
-use tokio_rustls::TlsConnector;
+// use rustls::pki_types::ServerName;
+// use rustls::RootCertStore;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+// use tokio_rustls::TlsConnector;
 // use rustls::ClientConfig;
 use serde::Serialize;
-use serde_json::Value;
 use std::env;
 use std::sync::Arc;
 use tokio::net::TcpStream;
-use tokio_rustls::rustls::ClientConfig;
+// use tokio_rustls::rustls::ClientConfig;
 use tokio_rustls::TlsStream;
 // use webpki_roots::TLS_SERVER_ROOTS;
 use bf_model::full_update::Message;
+use tokio::time::sleep;
 
 #[derive(Clone)]
 struct AppState {
     redis_client: redis::Client,
 }
 
-#[derive(Serialize, Debug)]
-struct AuthenticationMessage<'a> {
-    op: &'a str,
-    appKey: &'a str,
-    session: &'a str,
-    id: u64,
-}
+// #[derive(Serialize, Debug)]
+// struct AuthenticationMessage<'a> {
+//     op: &'a str,
+//     appKey: &'a str,
+//     session: &'a str,
+//     id: u64,
+// }
 
 #[derive(Serialize, Debug)]
 pub struct MarketFilter {
@@ -69,26 +68,22 @@ struct MarketSubscriptionMessage<'a> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    env_logger::init();
+    // env_logger::init();
 
+    let bf_rest_server_url =
+        env::var("BF_REST_SERVER_URL").expect("BF_REST_SERVER_URL not defined");
+
+    // TODO: change to quote
+    let bf_account = "BFHKD04";
+
+    let credentials = get_bf_auth(bf_account.to_string(), bf_rest_server_url.to_owned()).await;
+    if credentials.is_none() {
+        panic!("Credentials Not Found {:?}", bf_account);
+    }
     // Retrieve and parse the token from Redis
-    let tls_stream = {
-        let redis_fe_url = env::var("REDIS_BE_URL")?;
-        let client = redis::Client::open(redis_fe_url)?;
-        let mut con = client.get_async_connection().await?;
-
-        let s_token = "betfair_token_quote".to_string();
-        let exists: bool = con.exists(&s_token).await?;
-        if !exists {
-            return Err(format!("Token '{}' does not exist in Redis.", s_token).into());
-        }
-        let token: Option<String> = con.get(&s_token).await?;
-        drop(con);
-        let betfair = &serde_json::from_str::<Value>(&token.unwrap())?[0];
-        Arc::new(Mutex::new(
-            connect_betfair_tls_stream(betfair.clone()).await?,
-        ))
-    };
+    let tls_stream = Arc::new(Mutex::new(
+        connect_betfair_tls_stream(credentials.unwrap()).await?,
+    ));
 
     // Connect to Betfair and create a TLS stream
     let redis_be_url = env::var("REDIS_BE_URL")?;
@@ -107,6 +102,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(async move {
         subscribe_to_redis_topics(state_clone).await;
     });
+
+    sleep(tokio::time::Duration::from_secs(2)).await;
 
     tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
 
@@ -188,61 +185,61 @@ fn get_date_time(utc_date_time: DateTime<Utc>, b_midnight: bool) -> String {
     DateTime::<Utc>::from_utc(naive_midnight, Utc).to_rfc3339()
 }
 
-async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
-    let app_key = betfair
-        .get("app_key")
-        .and_then(Value::as_str)
-        .ok_or("Missing app_key")?
-        .to_string();
-    let session = betfair
-        .get("token")
-        .and_then(Value::as_str)
-        .ok_or("Missing token")?
-        .to_string();
+// async fn connect_betfair_tls_stream(betfair: Value) -> Result<TlsStream<TcpStream>, String> {
+//     let app_key = betfair
+//         .get("app_key")
+//         .and_then(Value::as_str)
+//         .ok_or("Missing app_key")?
+//         .to_string();
+//     let session = betfair
+//         .get("token")
+//         .and_then(Value::as_str)
+//         .ok_or("Missing token")?
+//         .to_string();
 
-    let auth_msg = AuthenticationMessage {
-        op: "authentication",
-        appKey: &app_key,
-        session: &session,
-        id: 1,
-    };
+//     let auth_msg = AuthenticationMessage {
+//         op: "authentication",
+//         appKey: &app_key,
+//         session: &session,
+//         id: 1,
+//     };
 
-    println!("TLS connect starting");
-    let root_store = RootCertStore {
-        roots: webpki_roots::TLS_SERVER_ROOTS.into(),
-    };
+//     println!("TLS connect starting");
+//     let root_store = RootCertStore {
+//         roots: webpki_roots::TLS_SERVER_ROOTS.into(),
+//     };
 
-    let client_config = ClientConfig::builder()
-        .with_root_certificates(root_store)
-        .with_no_client_auth();
+//     let client_config = ClientConfig::builder()
+//         .with_root_certificates(root_store)
+//         .with_no_client_auth();
 
-    let tls_config = Arc::new(client_config);
-    let connector = TlsConnector::from(tls_config);
+//     let tls_config = Arc::new(client_config);
+//     let connector = TlsConnector::from(tls_config);
 
-    let tcp_stream = TcpStream::connect("stream-api.betfair.com:443")
-        .await
-        .map_err(|e| e.to_string())?;
-    let domain = ServerName::try_from("stream-api.betfair.com").map_err(|e| e.to_string())?;
+//     let tcp_stream = TcpStream::connect("stream-api.betfair.com:443")
+//         .await
+//         .map_err(|e| e.to_string())?;
+//     let domain = ServerName::try_from("stream-api.betfair.com").map_err(|e| e.to_string())?;
 
-    let mut tls_stream = connector
-        .connect(domain, tcp_stream)
-        .await
-        .map_err(|e| e.to_string())?;
+//     let mut tls_stream = connector
+//         .connect(domain, tcp_stream)
+//         .await
+//         .map_err(|e| e.to_string())?;
 
-    let auth_payload = serde_json::to_string(&auth_msg).map_err(|e| e.to_string())?;
-    println!("{}", auth_payload);
+//     let auth_payload = serde_json::to_string(&auth_msg).map_err(|e| e.to_string())?;
+//     println!("{}", auth_payload);
 
-    tls_stream
-        .write_all(auth_payload.as_bytes())
-        .await
-        .map_err(|e| e.to_string())?;
-    tls_stream
-        .write_all(b"\r\n")
-        .await
-        .map_err(|e| e.to_string())?;
+//     tls_stream
+//         .write_all(auth_payload.as_bytes())
+//         .await
+//         .map_err(|e| e.to_string())?;
+//     tls_stream
+//         .write_all(b"\r\n")
+//         .await
+//         .map_err(|e| e.to_string())?;
 
-    Ok(tokio_rustls::TlsStream::Client(tls_stream))
-}
+//     Ok(tokio_rustls::TlsStream::Client(tls_stream))
+// }
 
 // fn extract_next_mc_id(data: &str, re: &Regex) -> Option<String> {
 //     re.captures(data)

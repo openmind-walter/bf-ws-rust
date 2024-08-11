@@ -169,23 +169,14 @@ dependencies = [
  "bf_model",
  "chrono",
  "chrono-tz",
- "env_logger",
  "futures-util",
- "log",
- "native-tls",
- "openssl",
  "redis",
  "regex",
- "rustls",
- "rustls-native-certs",
  "serde",
  "serde_json",
  "tokio",
  "tokio-rustls",
- "tokio-tungstenite",
  "url",
- "webpki",
- "webpki-roots",
 ]
 
 [[package]]
