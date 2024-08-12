@@ -4,5 +4,6 @@ export BF_REST_SERVER_URL=https://dev-bf-rest.bookiekit.net
 export N_SHARDS=10
 export WS_MAX_MARKETS=3
 export WS_EVENT_TYPE_IDS="7,4339"
+export BF_STREAM_SERVER=stream-api-integration.betfair.com
 cargo run --bin out
 

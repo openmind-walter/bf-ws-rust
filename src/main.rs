@@ -70,11 +70,13 @@ struct MarketSubscriptionMessage<'a> {
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // env_logger::init();
 
+    let bf_stream_server = env::var("BF_STREAM_SERVER").expect("BF_STREAM_SERVER not defined");
+
     let bf_rest_server_url =
         env::var("BF_REST_SERVER_URL").expect("BF_REST_SERVER_URL not defined");
 
     // TODO: change to quote
-    let bf_account = "BFHKD04";
+    let bf_account = "";
 
     let credentials = get_bf_auth(bf_account.to_string(), bf_rest_server_url.to_owned()).await;
     if credentials.is_none() {
@@ -82,7 +84,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     // Retrieve and parse the token from Redis
     let tls_stream = Arc::new(Mutex::new(
-        connect_betfair_tls_stream(credentials.unwrap()).await?,
+        connect_betfair_tls_stream(credentials.unwrap(), bf_stream_server).await?,
     ));
 
     // Connect to Betfair and create a TLS stream
