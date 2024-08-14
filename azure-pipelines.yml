@@ -43,26 +43,26 @@ steps:
 #     script: |
 #       cd bf-ws-rust
 #       ./build.sh $(REPOSITORY_NAME):latest
-- ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+- ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/uat') }}:
   - task: ECRPushImage@1
     inputs:
-      awsCredentials: "scratch-aws"
-      regionName: "eu-west-1"
-      imageSource: "imagename"
-      sourceImageName: "$(REPOSITORY_NAME)"
-      sourceImageTag: "latest"
-      repositoryName: "$(REPOSITORY_NAME)"
+      awsCredentials: 'uat-aws'
+      regionName: 'eu-west-1'
+      imageSource: 'imagename'
+      sourceImageName: '$(REPOSITORY_NAME)'
+      sourceImageTag: 'latest'
+      repositoryName: '$(REPOSITORY_NAME)'
       pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
   - task: ECRPushImage@1
     inputs:
-      awsCredentials: "scratch-aws"
+      awsCredentials: "uat-aws"
       regionName: "eu-west-1"
       imageSource: "imagename"
       sourceImageName: "$(REPOSITORY_NAME)"
       sourceImageTag: "latest"
       repositoryName: "$(REPOSITORY_NAME)"
       pushTag: latest
-- ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+- ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/dev') }}:
   - task: ECRPushImage@1
     inputs:
       awsCredentials: "dev-aws"
