@@ -70,7 +70,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Establish TLS connection to Betfair
     let tls_stream = Arc::new(Mutex::new(
-        connect_betfair_tls_stream(credentials, bf_stream_server).await?,
+        connect_betfair_tls_stream(credentials.clone(), bf_stream_server).await?,
     ));
 
     // Initialize Redis client and application state
@@ -88,8 +88,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Delay to allow initial setup to complete
     sleep(tokio::time::Duration::from_secs(2)).await;
 
+    // let cc = credentials.to_owned().clone().currency_code.clone();
+    // let currency_code = credentials.currency_code.as_deref().unwrap_or("GBP");
+    let currency_code = credentials
+        .currency_code
+        .clone()
+        .unwrap_or_else(|| "GBP".to_string());
+
     // Spawn task to handle market subscriptions
-    tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
+    tokio::spawn(handle_market_subscriptions(
+        tls_stream.clone(),
+        currency_code.clone(),
+    ));
 
     // Subscribe to Redis and start handling messages
     let redis_client = redis::Client::open(redis_be_url)?;
@@ -100,121 +110,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-// #[tokio::main]
-// async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//     let bf_stream_server = env::var("BF_STREAM_SERVER").expect("BF_STREAM_SERVER not defined");
-
-//     let bf_rest_server_url =
-//         env::var("BF_REST_SERVER_URL").expect("BF_REST_SERVER_URL not defined");
-
-//     let bf_account = "";
-
-//     let credentials = get_bf_auth(bf_account.to_string(), bf_rest_server_url.to_owned()).await;
-//     if credentials.is_none() {
-//         panic!("Credentials Not Found {:?}", bf_account);
-//     }
-//     // Retrieve and parse the token from Redis
-//     let tls_stream = Arc::new(Mutex::new(
-//         connect_betfair_tls_stream(credentials.unwrap(), bf_stream_server).await?,
-//     ));
-
-//     // Connect to Betfair and create a TLS stream
-//     let redis_be_url = env::var("REDIS_BE_URL")?;
-
-//     let redis_be_client = redis::Client::open(redis_be_url).unwrap();
-//     let state = Arc::new(AppState {
-//         redis_client: redis_be_client,
-//     });
-
-//     // Clone the state and spawn the subscribe_to_redis_topics task
-//     let state_clone = Arc::clone(&state);
-//     tokio::spawn(async move {
-//         subscribe_to_redis_topics(state_clone).await;
-//     });
-
-//     sleep(tokio::time::Duration::from_secs(2)).await;
-
-//     tokio::spawn(handle_market_subscriptions(tls_stream.clone()));
-
-//     // Run the subscription task
-//     let redis_fe_url = redis_be_url.clone();
-//     let redis_fe_client = redis::Client::open(redis_fe_url).unwrap();
-//     let con = redis_fe_client.get_connection()?;
-
-//     subscribe(tls_stream.clone(), con).await?;
-
-//     Ok(())
-// }
-
-// async fn handle_market_subscriptions(
-//     // mut rx: mpsc::UnboundedReceiver<String>,
-//     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
-// ) -> RedisResult<()> {
-//     println!("Waiting for Subscripition");
-
-//     let allowd_betting_types: Vec<String> = vec![
-//         "ODDS".to_string(),
-//         "ASIAN_HANDICAP_SINGLE_LINE".to_string(),
-//         "LINE".to_string(),
-//     ];
-
-//     let max_markets = env::var("WS_MAX_MARKETS")
-//         .unwrap_or_else(|_| "10".to_string()) // Default to "10" if not set
-//         .parse::<u32>()
-//         .unwrap_or(10);
-
-//     let event_type_ids: Vec<i32> = env::var("WS_EVENT_TYPE_IDS")
-//         .unwrap_or_else(|_| "7".to_string()) // Default to this set if not set  7,4,2,1,
-//         .split(',')
-//         .filter_map(|s| s.parse::<i32>().ok()) // Convert each part to an i32
-//         .collect();
-
-//     println!("MarketIds {:?}", event_type_ids);
-
-//     let market_subscription_msg: MarketSubscriptionMessage = MarketSubscriptionMessage {
-//         op: "marketSubscription",
-//         id: 1,
-//         // eventTypeId: 7,
-//         marketFilter: MarketFilter {
-//             marketStartTime: {
-//                 TimeRange {
-//                     // from: get_date_time(Utc::now(), true),
-//                     to: get_date_time(Utc::now() + Duration::days(3), false),
-//                 }
-//             },
-//             eventTypeIds: event_type_ids,
-//             marketBettingTypes: allowd_betting_types,
-//             turnInPlayEnabled: Some(true),
-//             // marketIds: market_ids_vec,
-//         },
-//         fromCurrency: "GBP".to_owned(),
-//         numberOfMarketId: max_markets,
-//         targetCurrency: "USD".to_owned(),
-//         streamingConflateRate: 500,
-//         streamingHartbeatRate: 35000,
-//         segmentationEnabled: false,
-//     };
-//     let market_subscription_payload = serde_json::to_string(&market_subscription_msg).unwrap();
-//     println!("{}", market_subscription_payload);
-//     let mut stream = tls_stream.lock().await;
-//     let _ = stream
-//         .write_all(market_subscription_payload.as_bytes())
-//         .await;
-//     let _ = stream.write_all("\r\n".to_string().as_bytes()).await;
-
-//     Ok(())
-// }
-
 async fn handle_market_subscriptions(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
+    currency_code: String,
 ) -> RedisResult<()> {
     println!("Waiting for Subscription");
-
-    // let allowed_betting_types = vec![
-    //     "ODDS".to_string(),
-    //     "ASIAN_HANDICAP_SINGLE_LINE".to_string(),
-    //     "LINE".to_string(),
-    // ];
 
     let allowed_betting_types: Vec<String> = env::var("BETTING_TYPES")
         .unwrap_or_else(|_| "ODDS,ASIAN_HANDICAP_SINGLE_LINE,LINE".to_string()) // Default to 7 if not set
@@ -233,6 +133,7 @@ async fn handle_market_subscriptions(
         .filter_map(|s| s.trim().parse().ok())
         .collect();
 
+    println!("Betting Types {:?}", allowed_betting_types);
     println!("MarketIds {:?}", event_type_ids);
 
     let market_subscription_msg = MarketSubscriptionMessage {
@@ -246,9 +147,9 @@ async fn handle_market_subscriptions(
             marketBettingTypes: allowed_betting_types,
             turnInPlayEnabled: Some(true),
         },
-        fromCurrency: "GBP".to_owned(),
         numberOfMarketId: max_markets,
-        targetCurrency: "HKD".to_owned(),
+        fromCurrency: currency_code.to_owned(),
+        targetCurrency: currency_code.to_owned(),
         streamingConflateRate: 500,
         streamingHartbeatRate: 35000,
         segmentationEnabled: false,
