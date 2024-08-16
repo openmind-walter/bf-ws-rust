@@ -235,6 +235,10 @@ pub async fn subscribe(
             // Ok(0) => break, // EOF reached
             Ok(_) => {
                 // Process only if the buffer contains the target string
+                if buf.contains("HEARTBEAT") {
+                    buf.clear();
+                    continue;
+                }
                 if buf.contains("mcm") {
                     process_buffer(&mut buf, &mut con, n_shards).await;
                 } else if !buf.is_empty() {
