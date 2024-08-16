@@ -14,7 +14,7 @@ use std::env;
 use std::sync::Arc;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
-use tokio::time::sleep;
+use tokio::time::{sleep, Duration as TokioDuration};
 use tokio_rustls::TlsStream;
 
 #[derive(Clone)]
@@ -82,7 +82,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Spawn Redis subscription task
     let state_clone = Arc::clone(&state);
     tokio::spawn(async move {
-        subscribe_to_redis_topics(state_clone).await;
+        let _ = subscribe_to_redis_topics(state_clone).await;
     });
 
     // Delay to allow initial setup to complete
@@ -210,11 +210,17 @@ async fn handle_market_subscriptions(
 ) -> RedisResult<()> {
     println!("Waiting for Subscription");
 
-    let allowed_betting_types = vec![
-        "ODDS".to_string(),
-        "ASIAN_HANDICAP_SINGLE_LINE".to_string(),
-        "LINE".to_string(),
-    ];
+    // let allowed_betting_types = vec![
+    //     "ODDS".to_string(),
+    //     "ASIAN_HANDICAP_SINGLE_LINE".to_string(),
+    //     "LINE".to_string(),
+    // ];
+
+    let allowed_betting_types: Vec<String> = env::var("BETTING_TYPES")
+        .unwrap_or_else(|_| "ODDS,ASIAN_HANDICAP_SINGLE_LINE,LINE".to_string()) // Default to 7 if not set
+        .split(',')
+        .filter_map(|s| s.trim().parse().ok())
+        .collect();
 
     let max_markets: u32 = env::var("WS_MAX_MARKETS")
         .unwrap_or_else(|_| "10".to_string())
@@ -466,27 +472,71 @@ async fn process_message(message: Message, con: &mut Connection, n_shards: usize
 //     }
 // }
 
+// async fn subscribe_to_redis_topics(state: Arc<AppState>) -> Result<(), Box<dyn std::error::Error>> {
+//     let con = state.redis_client.get_async_connection().await?;
+//     let mut pubsub = con.into_pubsub();
+
+//     // List of topics to subscribe
+//     let topics = ["BF_CHANGES"];
+
+//     // Subscribe to initial topics
+//     for &topic in &topics {
+//         pubsub.subscribe(topic).await?;
+//         println!("Subscribed to {}", topic);
+//     }
+
+//     // Continuously listen for messages
+//     while let Some(msg) = pubsub.on_message().next().await {
+//         if let Err(e) = handle_message(msg).await {
+//             eprintln!("Error handling message: {}", e);
+//         }
+//     }
+
+//     Ok(())
+// }
+
 async fn subscribe_to_redis_topics(state: Arc<AppState>) -> Result<(), Box<dyn std::error::Error>> {
-    let con = state.redis_client.get_async_connection().await?;
-    let mut pubsub = con.into_pubsub();
+    let mut attempt = 0;
+    loop {
+        attempt += 1;
+        match state.redis_client.get_async_connection().await {
+            Ok(con) => {
+                let mut pubsub = con.into_pubsub();
 
-    // List of topics to subscribe
-    let topics = ["BF_CHANGES"];
+                // List of topics to subscribe
+                let topics = ["BF_CHANGES"];
 
-    // Subscribe to initial topics
-    for &topic in &topics {
-        pubsub.subscribe(topic).await?;
-        println!("Subscribed to {}", topic);
-    }
+                // Subscribe to initial topics
+                for &topic in &topics {
+                    pubsub.subscribe(topic).await?;
+                    println!("Subscribed to {}", topic);
+                }
 
-    // Continuously listen for messages
-    while let Some(msg) = pubsub.on_message().next().await {
-        if let Err(e) = handle_message(msg).await {
-            eprintln!("Error handling message: {}", e);
+                // Reset attempt counter on successful connection
+                attempt = 0;
+
+                // Continuously listen for messages
+                while let Some(msg) = pubsub.on_message().next().await {
+                    if let Err(e) = handle_message(msg).await {
+                        eprintln!("Error handling message: {}", e);
+                    }
+                }
+            }
+            Err(e) => {
+                eprintln!(
+                    "Failed to connect to Redis: {}. Retrying... (Attempt {})",
+                    e, attempt
+                );
+
+                // Implement exponential backoff with a maximum delay
+                let delay = (attempt as u64).min(1); // Cap at 64 seconds
+                sleep(TokioDuration::from_secs(
+                    2u64.pow(delay.try_into().unwrap()),
+                ))
+                .await;
+            }
         }
     }
-
-    Ok(())
 }
 
 async fn handle_message(msg: redis::Msg) -> Result<(), String> {
