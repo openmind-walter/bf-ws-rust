@@ -91,7 +91,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // let cc = credentials.to_owned().clone().currency_code.clone();
     // let currency_code = credentials.currency_code.as_deref().unwrap_or("GBP");
     let currency_code = credentials
-        .currency_code
+        .src_currency
         .clone()
         .unwrap_or_else(|| "GBP".to_string());
 
@@ -235,6 +235,10 @@ pub async fn subscribe(
             // Ok(0) => break, // EOF reached
             Ok(_) => {
                 // Process only if the buffer contains the target string
+                if buf.contains("HEARTBEAT") {
+                    buf.clear();
+                    continue;
+                }
                 if buf.contains("mcm") {
                     process_buffer(&mut buf, &mut con, n_shards).await;
                 } else if !buf.is_empty() {
