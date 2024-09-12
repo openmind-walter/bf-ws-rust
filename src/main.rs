@@ -11,6 +11,7 @@ use redis::{Commands, Connection, RedisError, RedisResult};
 use regex::Regex;
 use serde::Serialize;
 use std::env;
+use std::process::exit;
 use std::sync::Arc;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
@@ -150,7 +151,7 @@ async fn handle_market_subscriptions(
         numberOfMarketId: max_markets,
         fromCurrency: currency_code.to_owned(),
         targetCurrency: currency_code.to_owned(),
-        streamingConflateRate: 500,
+        streamingConflateRate: 0,
         streamingHartbeatRate: 35000,
         segmentationEnabled: false,
     };
@@ -230,29 +231,41 @@ pub async fn subscribe(
     let mut stream_guard = tls_stream.lock().await;
     let mut stream_reader = BufReader::new(&mut *stream_guard);
 
-    loop {
-        match stream_reader.read_line(&mut buf).await {
-            // Ok(0) => break, // EOF reached
-            Ok(_) => {
-                // Process only if the buffer contains the target string
-                if buf.contains("HEARTBEAT") {
-                    buf.clear();
-                    continue;
+    let timeout_duration = tokio::time::Duration::from_secs(24 * 60 * 60); // 24 hours
+    let timeout = sleep(timeout_duration);
+
+    tokio::select! {
+        _ = timeout => {
+            println!("Exiting after 24 hours.");
+            exit(1);
+        }
+        _ = async {
+                loop {
+                    match stream_reader.read_line(&mut buf).await {
+                        // Ok(0) => break, // EOF reached
+                        Ok(_) => {
+                            // Process only if the buffer contains the target string
+                            if buf.contains("HEARTBEAT") {
+                                buf.clear();
+                                continue;
+                            }
+                            if buf.contains("mcm") {
+                                process_buffer(&mut buf, &mut con, n_shards).await;
+                            } else if !buf.is_empty() {
+                                println!("{}", buf);
+                            }
+                            buf.clear();
+                        }
+                        Err(e) => {
+                            eprintln!("Error reading from stream: {}", e);
+                            break;
+                        }
+                    }
                 }
-                if buf.contains("mcm") {
-                    process_buffer(&mut buf, &mut con, n_shards).await;
-                } else if !buf.is_empty() {
-                    println!("{}", buf);
-                }
-                buf.clear();
-            }
-            Err(e) => {
-                eprintln!("Error reading from stream: {}", e);
-                break;
-            }
+        } => {
+            // Loop has finished naturally, exiting.
         }
     }
-
     Ok(())
 }
 
