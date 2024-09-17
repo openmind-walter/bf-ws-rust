@@ -130,6 +130,11 @@ async fn handle_market_subscriptions(
         .parse()
         .unwrap_or(10);
 
+    let max_days: u32 = env::var("MARKET_BUFFER_DAYS")
+        .unwrap_or_else(|_| "3".to_string())
+        .parse()
+        .unwrap_or(3);
+
     let event_type_ids: Vec<i32> = env::var("WS_EVENT_TYPE_IDS")
         .unwrap_or_else(|_| "7".to_string()) // Default to 7 if not set
         .split(',')
@@ -144,7 +149,7 @@ async fn handle_market_subscriptions(
         id: 1,
         marketFilter: MarketFilter {
             marketStartTime: TimeRange {
-                to: get_date_time(Utc::now() + Duration::days(3), false),
+                to: get_date_time(Utc::now() + Duration::days(max_days.into()), false),
             },
             eventTypeIds: event_type_ids,
             marketBettingTypes: allowed_betting_types,
@@ -154,7 +159,7 @@ async fn handle_market_subscriptions(
         fromCurrency: currency_code.to_owned(),
         targetCurrency: currency_code.to_owned(),
         streamingConflateRate: 0,
-        streamingHartbeatRate: 35000,
+        streamingHartbeatRate: 5000,
         segmentationEnabled: false,
     };
 
