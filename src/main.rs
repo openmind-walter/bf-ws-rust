@@ -66,8 +66,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             format!(
                 "[error] Credentials Not Found for account: {:?}",
                 bf_account
-            )
-        })?;
+            );
+            std::process::exit(1);
+        })
+        .unwrap();
 
     // Establish TLS connection to Betfair
     let tls_stream = Arc::new(Mutex::new(
@@ -237,7 +239,7 @@ pub async fn subscribe(
     tokio::select! {
         _ = timeout => {
             println!("Exiting after 24 hours.");
-            exit(1);
+            std::process::exit(1);
         }
         _ = async {
                 loop {
@@ -258,7 +260,8 @@ pub async fn subscribe(
                         }
                         Err(e) => {
                             eprintln!("Error reading from stream: {}", e);
-                            break;
+                            std::process::exit(1);
+                            // break;
                         }
                     }
                 }
