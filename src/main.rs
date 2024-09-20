@@ -120,7 +120,7 @@ async fn handle_market_subscriptions(
     println!("Waiting for Subscription");
 
     let allowed_betting_types: Vec<String> = env::var("BETTING_TYPES")
-        .unwrap_or_else(|_| "ODDS,ASIAN_HANDICAP_SINGLE_LINE,LINE".to_string()) // Default to 7 if not set
+        .unwrap_or_else(|_| "WIN,PLACE,ODDS,ASIAN_HANDICAP_SINGLE_LINE,LINE".to_string()) // Default to 7 if not set
         .split(',')
         .filter_map(|s| s.trim().parse().ok())
         .collect();
@@ -154,6 +154,7 @@ async fn handle_market_subscriptions(
             eventTypeIds: event_type_ids,
             marketBettingTypes: allowed_betting_types,
             turnInPlayEnabled: Some(true),
+            // "marketTypeCodes": ["WIN", "PLACE"]
         },
         numberOfMarketId: max_markets,
         fromCurrency: currency_code.to_owned(),
