@@ -29,6 +29,7 @@ pub struct MarketFilter {
     pub eventTypeIds: Vec<i32>,
     pub marketBettingTypes: Vec<String>,
     pub turnInPlayEnabled: Option<bool>,
+    pub marketTypeCodes: Vec<String>,
 }
 
 #[derive(Serialize, Debug)]
@@ -48,6 +49,7 @@ struct MarketSubscriptionMessage<'a> {
     pub streamingConflateRate: u32,
     pub streamingHartbeatRate: u32,
     pub segmentationEnabled: bool,
+    pub marketProjection: Vec<String>,
 }
 
 #[tokio::main]
@@ -141,8 +143,22 @@ async fn handle_market_subscriptions(
         .filter_map(|s| s.trim().parse().ok())
         .collect();
 
+    let market_type_codes: Vec<String> = env::var("MARKET_TYPE_CODES")
+        .unwrap_or_else(|_| "WIN".to_string()) // Default to 7 if not set
+        .split(',')
+        .filter_map(|s| s.trim().parse().ok())
+        .collect();
+
+    let market_projections: Vec<String> = env::var("MARKET_PROJECTIONS")
+        .unwrap_or_else(|_| "COMPETITION,EVENT,EVENT_TYPE,RUNNER_DESCRIPTION".to_string())
+        .split(',')
+        .filter_map(|s| s.trim().parse().ok())
+        .collect();
+
     println!("Betting Types {:?}", allowed_betting_types);
-    println!("MarketIds {:?}", event_type_ids);
+    println!("Event Types {:?}", event_type_ids);
+    println!("Market Type Codes {:?}", market_type_codes);
+    println!("Market Projectsion {:?}", market_projections);
 
     let market_subscription_msg = MarketSubscriptionMessage {
         op: "marketSubscription",
@@ -154,12 +170,14 @@ async fn handle_market_subscriptions(
             eventTypeIds: event_type_ids,
             marketBettingTypes: allowed_betting_types,
             turnInPlayEnabled: Some(true),
+            marketTypeCodes: market_type_codes,
         },
         numberOfMarketId: max_markets,
         fromCurrency: currency_code.to_owned(),
         targetCurrency: currency_code.to_owned(),
         streamingConflateRate: 0,
         streamingHartbeatRate: 5000,
+        marketProjection: market_projections,
         segmentationEnabled: false,
     };
 
