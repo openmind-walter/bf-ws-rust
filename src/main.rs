@@ -266,9 +266,11 @@ pub async fn subscribe(
         }
         _ = async {
                 loop {
-                    match stream_reader.read_line(&mut buf).await {
+                    let read_timeout = tokio::time::timeout(tokio::time::Duration::from_secs(60), stream_reader.read_line(&mut buf));
+
+                    match read_timeout.await {
                         // Ok(0) => break, // EOF reached
-                        Ok(_) => {
+                        Ok(Ok(_)) => {
                             // Process only if the buffer contains the target string
                             if buf.contains("HEARTBEAT") {
                                 buf.clear();
@@ -281,13 +283,17 @@ pub async fn subscribe(
                             }
                             buf.clear();
                         }
-                        Err(e) => {
+                        Ok(Err(e)) => {
                             eprintln!("Error reading from stream: {}", e);
                             std::process::exit(1);
                             // break;
                         }
+                    Err(_) => {
+                        println!("No data for 60 seconds... Exiting...");
+                        std::process::exit(1);
                     }
                 }
+            }
         } => {
             // Loop has finished naturally, exiting.
         }
