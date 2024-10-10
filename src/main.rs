@@ -28,7 +28,7 @@ pub struct MarketFilter {
     pub marketStartTime: TimeRange,
     pub eventTypeIds: Vec<i32>,
     pub marketBettingTypes: Vec<String>,
-    pub turnInPlayEnabled: Option<bool>,
+    // pub turnInPlayEnabled: Option<bool>,
     pub marketTypeCodes: Vec<String>,
 }
 
@@ -169,7 +169,7 @@ async fn handle_market_subscriptions(
             },
             eventTypeIds: event_type_ids,
             marketBettingTypes: allowed_betting_types,
-            turnInPlayEnabled: Some(true),
+            // turnInPlayEnabled: Some(true),
             marketTypeCodes: market_type_codes,
         },
         numberOfMarketId: max_markets,
