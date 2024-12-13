@@ -260,10 +260,10 @@ pub async fn subscribe(
     let timeout = sleep(timeout_duration);
 
     tokio::select! {
-        _ = timeout => {
-            println!("Exiting after 24 hours.");
-            std::process::exit(1);
-        }
+        // _ = timeout => {
+        //     println!("Exiting after 24 hours.");
+        //     std::process::exit(1);
+        // }
         _ = async {
                 loop {
                     let read_timeout = tokio::time::timeout(tokio::time::Duration::from_secs(60), stream_reader.read_line(&mut buf));
