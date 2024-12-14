@@ -57,8 +57,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Load environment variables
     let bf_stream_server = env::var("BF_STREAM_SERVER")?;
     let bf_rest_server_url = env::var("BF_REST_SERVER_URL")?;
-    let redis_be_url = env::var("REDIS_BE_URL")?;
-
+    // let redis_be_url = env::var("REDIS_BE_URL")?;
+    let redis_be_url = env::var("REDIS_STREAMS_URL")?;
     let bf_account = "";
 
     // Retrieve Betfair authentication credentials
