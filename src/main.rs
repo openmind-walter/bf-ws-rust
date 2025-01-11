@@ -272,24 +272,29 @@ pub async fn subscribe(
         for i in 0..n_shards {
             let stream_name = get_shard_hash_for(i);
             // Use the XTRIM command to remove all entries, ignoring errors
-            match redis::cmd("XTRIM")
-                .arg(&stream_name)
-                .arg("MAXLEN")
-                .arg(0)
+            let _ = redis::cmd("DEL")
+                .arg(stream_name)
                 .query_async::<MultiplexedConnection, i64>(&mut async_con)
-                .await
-            {
-                Ok(trimmed_count) => {
-                    println!(
-                        "Successfully trimmed {} entries from '{}'",
-                        trimmed_count, stream_name
-                    );
-                }
-                Err(e) => {
-                    // Log or ignore the error
-                    eprintln!("Failed to trim stream '{}': {:?}", stream_name, e);
-                }
-            }
+                .await;
+            // match redis::cmd("XTRIM")
+            //     .arg(&stream_name)
+            //     // .arg("MAXLEN")
+            //     .arg("DEL")
+            //     .arg(0)
+            //     .query_async::<MultiplexedConnection, i64>(&mut async_con)
+            //     .await
+            // {
+            //     Ok(trimmed_count) => {
+            //         println!(
+            //             "Successfully trimmed {} entries from '{}'",
+            //             trimmed_count, stream_name
+            //         );
+            //     }
+            //     Err(e) => {
+            //         // Log or ignore the error
+            //         eprintln!("Failed to trim stream '{}': {:?}", stream_name, e);
+            //     }
+            // }
         }
     }
     tokio::select! {
