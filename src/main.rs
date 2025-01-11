@@ -1,5 +1,5 @@
 use bf_common_utils::get_bf_auth::{connect_betfair_tls_stream, get_bf_auth};
-use bf_common_utils::shard_key::get_shard_stream;
+use bf_common_utils::shard_key::{get_shard_hash_for, get_shard_stream};
 use bf_model::full_update::preprocess_json;
 use chrono::prelude::*;
 use chrono::Duration;
@@ -7,6 +7,7 @@ use futures_util::lock::Mutex;
 use futures_util::StreamExt;
 
 use bf_model::full_update::Message;
+use redis::aio::MultiplexedConnection;
 use redis::{Commands, Connection, RedisError, RedisResult};
 use regex::Regex;
 use serde::Serialize;
@@ -110,7 +111,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let redis_client = redis::Client::open(redis_be_url)?;
     let con = redis_client.get_connection()?;
 
-    subscribe(tls_stream.clone(), con).await?;
+    subscribe(tls_stream.clone(), con, state).await?;
 
     Ok(())
 }
@@ -240,6 +241,7 @@ fn get_date_time(utc_date_time: DateTime<Utc>, b_midnight: bool) -> String {
 pub async fn subscribe(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
     mut con: Connection,
+    state: Arc<AppState>,
 ) -> Result<(), RedisError> {
     // Retrieve and parse the number of shards
     let n_shards = env::var("N_SHARDS")
@@ -253,17 +255,48 @@ pub async fn subscribe(
 
     // Lock the TLS stream and create the stream reader
     let mut buf = String::new();
-    let mut stream_guard = tls_stream.lock().await;
+    let mut stream_guard: futures_util::lock::MutexGuard<TlsStream<TcpStream>> =
+        tls_stream.lock().await;
     let mut stream_reader = BufReader::new(&mut *stream_guard);
 
-    let timeout_duration = tokio::time::Duration::from_secs(24 * 60 * 60); // 24 hours
+    let timeout_duration = tokio::time::Duration::from_secs(1 * 60 * 60); // 24 hours
     let timeout = sleep(timeout_duration);
 
+    {
+        let mut async_con = state
+            .redis_client
+            .get_multiplexed_async_connection()
+            .await
+            .unwrap();
+
+        for i in 0..n_shards {
+            let stream_name = get_shard_hash_for(i);
+            // Use the XTRIM command to remove all entries, ignoring errors
+            match redis::cmd("XTRIM")
+                .arg(&stream_name)
+                .arg("MAXLEN")
+                .arg(0)
+                .query_async::<MultiplexedConnection, i64>(&mut async_con)
+                .await
+            {
+                Ok(trimmed_count) => {
+                    println!(
+                        "Successfully trimmed {} entries from '{}'",
+                        trimmed_count, stream_name
+                    );
+                }
+                Err(e) => {
+                    // Log or ignore the error
+                    eprintln!("Failed to trim stream '{}': {:?}", stream_name, e);
+                }
+            }
+        }
+    }
     tokio::select! {
-        // _ = timeout => {
-        //     println!("Exiting after 24 hours.");
-        //     std::process::exit(1);
-        // }
+        _ = timeout => {
+            println!("Exiting after 1 hours.");
+            std::process::exit(1);
+        }
         _ = async {
                 loop {
                     let read_timeout = tokio::time::timeout(tokio::time::Duration::from_secs(60), stream_reader.read_line(&mut buf));
