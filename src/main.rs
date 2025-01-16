@@ -310,6 +310,10 @@ pub async fn subscribe(
                         // Ok(0) => break, // EOF reached
                         Ok(Ok(_)) => {
                             // Process only if the buffer contains the target string
+                            if buf.contains("FAILURE") {
+                                eprintln!("Something went wrong {}", buf) ;
+                                std::process::exit(1);
+                            }
                             if buf.contains("HEARTBEAT") {
                                 buf.clear();
                                 continue;
