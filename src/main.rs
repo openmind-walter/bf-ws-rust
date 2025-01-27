@@ -51,6 +51,7 @@ struct MarketSubscriptionMessage<'a> {
     pub streamingHartbeatRate: u32,
     pub segmentationEnabled: bool,
     pub marketProjection: Vec<String>,
+    pub conflateMs: i32,
 }
 
 #[tokio::main]
@@ -176,6 +177,7 @@ async fn handle_market_subscriptions(
         numberOfMarketId: max_markets,
         fromCurrency: currency_code.to_owned(),
         targetCurrency: currency_code.to_owned(),
+        conflateMs: 500,
         streamingConflateRate: 500,
         streamingHartbeatRate: 5000,
         marketProjection: market_projections,
