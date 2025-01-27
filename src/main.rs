@@ -176,7 +176,7 @@ async fn handle_market_subscriptions(
         numberOfMarketId: max_markets,
         fromCurrency: currency_code.to_owned(),
         targetCurrency: currency_code.to_owned(),
-        streamingConflateRate: 0,
+        streamingConflateRate: 500,
         streamingHartbeatRate: 5000,
         marketProjection: market_projections,
         segmentationEnabled: false,
