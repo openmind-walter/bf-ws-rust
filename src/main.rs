@@ -8,7 +8,7 @@ use futures_util::StreamExt;
 
 use bf_model::full_update::Message;
 use redis::aio::MultiplexedConnection;
-use redis::{Commands, Connection, RedisError, RedisResult};
+use redis::{AsyncCommands, Commands, Connection, RedisError, RedisResult};
 use regex::Regex;
 use serde::Serialize;
 use std::env;
@@ -300,7 +300,14 @@ pub async fn subscribe(
     tokio::select! {
         _ = timeout => {
             println!("Exiting after 1 hours.");
-            std::process::exit(1);
+            // let _: () = con.publish("shutdown", "ws-rust").expect("Failed to publish message");
+            match state.redis_client.get_connection() {
+                Ok(mut con)=>{
+                    con.publish::<&str, &str, i32>("RESTARTING", "ws-rust").expect("Failed to publish message");
+                    std::process::exit(1);
+                }
+                Err(_) => std::process::exit(1)
+            }
         }
         _ = async {
                 loop {
@@ -496,7 +503,7 @@ async fn subscribe_to_redis_topics(state: Arc<AppState>) -> Result<(), Box<dyn s
                 let mut pubsub = con.into_pubsub();
 
                 // List of topics to subscribe
-                let topics = ["BF_CHANGES"];
+                let topics = ["BF_CHANGES", "RESTARTING"];
 
                 // Subscribe to initial topics
                 for &topic in &topics {
@@ -541,6 +548,5 @@ async fn handle_message(msg: redis::Msg) -> Result<(), String> {
         eprintln!("BF_CHANGES {} {}", channel, payload);
         panic!("Exiting...due to BF_CHANGES");
     }
-
     Ok(())
 }
