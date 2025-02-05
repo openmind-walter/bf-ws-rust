@@ -1,5 +1,5 @@
 use bf_common_utils::get_bf_auth::{connect_betfair_tls_stream, get_bf_auth};
-use bf_common_utils::shard_key::get_shard_stream;
+use bf_common_utils::shard_key::{get_shard_hash_for, get_shard_stream};
 use bf_model::full_update::preprocess_json;
 use chrono::prelude::*;
 use chrono::Duration;
@@ -7,7 +7,8 @@ use futures_util::lock::Mutex;
 use futures_util::StreamExt;
 
 use bf_model::full_update::Message;
-use redis::{Commands, Connection, RedisError, RedisResult};
+use redis::aio::MultiplexedConnection;
+use redis::{AsyncCommands, Commands, Connection, RedisError, RedisResult};
 use regex::Regex;
 use serde::Serialize;
 use std::env;
@@ -50,6 +51,7 @@ struct MarketSubscriptionMessage<'a> {
     pub streamingHartbeatRate: u32,
     pub segmentationEnabled: bool,
     pub marketProjection: Vec<String>,
+    pub conflateMs: i32,
 }
 
 #[tokio::main]
@@ -110,7 +112,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let redis_client = redis::Client::open(redis_be_url)?;
     let con = redis_client.get_connection()?;
 
-    subscribe(tls_stream.clone(), con).await?;
+    subscribe(tls_stream.clone(), con, state).await?;
 
     Ok(())
 }
@@ -175,7 +177,8 @@ async fn handle_market_subscriptions(
         numberOfMarketId: max_markets,
         fromCurrency: currency_code.to_owned(),
         targetCurrency: currency_code.to_owned(),
-        streamingConflateRate: 0,
+        conflateMs: 1000,
+        streamingConflateRate: 1000,
         streamingHartbeatRate: 5000,
         marketProjection: market_projections,
         segmentationEnabled: false,
@@ -240,6 +243,7 @@ fn get_date_time(utc_date_time: DateTime<Utc>, b_midnight: bool) -> String {
 pub async fn subscribe(
     tls_stream: Arc<Mutex<TlsStream<TcpStream>>>,
     mut con: Connection,
+    state: Arc<AppState>,
 ) -> Result<(), RedisError> {
     // Retrieve and parse the number of shards
     let n_shards = env::var("N_SHARDS")
@@ -253,17 +257,60 @@ pub async fn subscribe(
 
     // Lock the TLS stream and create the stream reader
     let mut buf = String::new();
-    let mut stream_guard = tls_stream.lock().await;
+    let mut stream_guard: futures_util::lock::MutexGuard<TlsStream<TcpStream>> =
+        tls_stream.lock().await;
     let mut stream_reader = BufReader::new(&mut *stream_guard);
 
-    let timeout_duration = tokio::time::Duration::from_secs(24 * 60 * 60); // 24 hours
+    let timeout_duration = tokio::time::Duration::from_secs(1 * 60 * 60); // 24 hours
     let timeout = sleep(timeout_duration);
 
+    {
+        let mut async_con = state
+            .redis_client
+            .get_multiplexed_async_connection()
+            .await
+            .unwrap();
+
+        for i in 0..n_shards {
+            let stream_name = get_shard_hash_for(i);
+            // Use the XTRIM command to remove all entries, ignoring errors
+            let _ = redis::cmd("DEL")
+                .arg(stream_name)
+                .query_async::<MultiplexedConnection, i64>(&mut async_con)
+                .await;
+            // match redis::cmd("XTRIM")
+            //     .arg(&stream_name)
+            //     // .arg("MAXLEN")
+            //     .arg("DEL")
+            //     .arg(0)
+            //     .query_async::<MultiplexedConnection, i64>(&mut async_con)
+            //     .await
+            // {
+            //     Ok(trimmed_count) => {
+            //         println!(
+            //             "Successfully trimmed {} entries from '{}'",
+            //             trimmed_count, stream_name
+            //         );
+            //     }
+            //     Err(e) => {
+            //         // Log or ignore the error
+            //         eprintln!("Failed to trim stream '{}': {:?}", stream_name, e);
+            //     }
+            // }
+        }
+    }
     tokio::select! {
-        // _ = timeout => {
-        //     println!("Exiting after 24 hours.");
-        //     std::process::exit(1);
-        // }
+        _ = timeout => {
+            println!("Exiting after 1 hours.");
+            // let _: () = con.publish("shutdown", "ws-rust").expect("Failed to publish message");
+            match state.redis_client.get_connection() {
+                Ok(mut con)=>{
+                    con.publish::<&str, &str, i32>("RESTARTING", "ws-rust").expect("Failed to publish message");
+                    std::process::exit(1);
+                }
+                Err(_) => std::process::exit(1)
+            }
+        }
         _ = async {
                 loop {
                     let read_timeout = tokio::time::timeout(tokio::time::Duration::from_secs(60), stream_reader.read_line(&mut buf));
@@ -272,6 +319,10 @@ pub async fn subscribe(
                         // Ok(0) => break, // EOF reached
                         Ok(Ok(_)) => {
                             // Process only if the buffer contains the target string
+                            if buf.contains("FAILURE") {
+                                eprintln!("Something went wrong {}", buf) ;
+                                std::process::exit(1);
+                            }
                             if buf.contains("HEARTBEAT") {
                                 buf.clear();
                                 continue;
@@ -454,7 +505,7 @@ async fn subscribe_to_redis_topics(state: Arc<AppState>) -> Result<(), Box<dyn s
                 let mut pubsub = con.into_pubsub();
 
                 // List of topics to subscribe
-                let topics = ["BF_CHANGES"];
+                let topics = ["BF_CHANGES", "RESTARTING"];
 
                 // Subscribe to initial topics
                 for &topic in &topics {
@@ -499,6 +550,5 @@ async fn handle_message(msg: redis::Msg) -> Result<(), String> {
         eprintln!("BF_CHANGES {} {}", channel, payload);
         panic!("Exiting...due to BF_CHANGES");
     }
-
     Ok(())
 }
