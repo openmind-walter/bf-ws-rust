@@ -300,17 +300,17 @@ pub async fn subscribe(
         }
     }
     tokio::select! {
-        _ = timeout => {
-            println!("Exiting after 1 hours.");
-            // let _: () = con.publish("shutdown", "ws-rust").expect("Failed to publish message");
-            match state.redis_client.get_connection() {
-                Ok(mut con)=>{
-                    con.publish::<&str, &str, i32>("RESTARTING", "ws-rust").expect("Failed to publish message");
-                    std::process::exit(1);
-                }
-                Err(_) => std::process::exit(1)
-            }
-        }
+        // _ = timeout => {
+        //     println!("Exiting after 1 hours.");
+        //     // let _: () = con.publish("shutdown", "ws-rust").expect("Failed to publish message");
+        //     match state.redis_client.get_connection() {
+        //         Ok(mut con)=>{
+        //             con.publish::<&str, &str, i32>("RESTARTING", "ws-rust").expect("Failed to publish message");
+        //             std::process::exit(1);
+        //         }
+        //         Err(_) => std::process::exit(1)
+        //     }
+        // }
         _ = async {
                 loop {
                     let read_timeout = tokio::time::timeout(tokio::time::Duration::from_secs(60), stream_reader.read_line(&mut buf));
