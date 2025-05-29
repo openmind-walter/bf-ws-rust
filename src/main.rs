@@ -44,7 +44,7 @@ struct MarketSubscriptionMessage<'a> {
     pub id: u64,
     // pub eventTypeId: u32,
     pub marketFilter: MarketFilter,
-    pub marketDataFilter: MarketDataFilter,
+    // pub marketDataFilter: MarketDataFilter,
     pub fromCurrency: String,
     pub numberOfMarketId: u32,
     pub targetCurrency: String,
@@ -54,12 +54,12 @@ struct MarketSubscriptionMessage<'a> {
     pub marketProjection: Vec<String>,
     pub conflateMs: i32,
 }
-#[derive(Serialize)]
-struct MarketDataFilter {
-    ladderLevels: Option<u8>,              // e.g., Some(3)
-    fields: Option<Vec<String>>,           // e.g., Some(vec!["EX_BEST_OFFERS", "EX_LTP"])
-   // includeMarketDefinition: Option<bool>, // Optional
-}
+// #[derive(Serialize)]
+// struct MarketDataFilter {
+//     ladderLevels: Option<u8>,              // e.g., Some(3)
+//     fields: Option<Vec<String>>,           // e.g., Some(vec!["EX_BEST_OFFERS", "EX_LTP"])
+//    // includeMarketDefinition: Option<bool>, // Optional
+// }
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Load environment variables
@@ -188,10 +188,10 @@ async fn handle_market_subscriptions(
         streamingHeartbeatRate: 5000,
         marketProjection: market_projections,
         segmentationEnabled: false,
-        marketDataFilter: MarketDataFilter {
-            ladderLevels: Some(3),
-            fields: Some(vec!["EX_BEST_OFFERS".to_string(), "EX_TRADED".to_string(), "EX_LTP".to_string()]),
-        },
+        // marketDataFilter: MarketDataFilter {
+        //     ladderLevels: Some(3),
+        //     fields: Some(vec!["EX_BEST_OFFERS".to_string(), "EX_TRADED".to_string(), "EX_LTP".to_string()]),
+        // },
     };
 
     let market_subscription_payload = serde_json::to_string(&market_subscription_msg)
