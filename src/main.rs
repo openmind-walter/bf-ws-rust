@@ -275,11 +275,18 @@ pub async fn subscribe(
     let timeout = sleep(timeout_duration);
 
     {
-        let mut async_con = state
-            .redis_client
-            .get_multiplexed_async_connection()
-            .await
-            .unwrap();
+        // let mut async_con = state
+        //     .redis_client
+        //     .get_multiplexed_async_connection()
+        //     .await
+        //     .unwrap();
+        let mut async_con = match state.redis_client.get_multiplexed_async_connection().await {
+            Ok(conn) => conn,
+            Err(err) => {
+                eprintln!("❌ Failed to connect to Redis: {err}");
+                std::process::exit(1)
+            }
+        };
 
         for i in 0..n_shards {
             let stream_name = get_shard_hash_for(i);
@@ -538,13 +545,14 @@ async fn subscribe_to_redis_topics(state: Arc<AppState>) -> Result<(), Box<dyn s
                     "Failed to connect to Redis: {}. Retrying... (Attempt {})",
                     e, attempt
                 );
+                std::process::exit(1);
 
-                // Implement exponential backoff with a maximum delay
-                let delay = (attempt as u64).min(1); // Cap at 64 seconds
-                sleep(TokioDuration::from_secs(
-                    2u64.pow(delay.try_into().unwrap()),
-                ))
-                .await;
+                // // Implement exponential backoff with a maximum delay
+                // let delay = (attempt as u64).min(1); // Cap at 64 seconds
+                // sleep(TokioDuration::from_secs(
+                //     2u64.pow(delay.try_into().unwrap()),
+                // ))
+                // .await;
             }
         }
     }
