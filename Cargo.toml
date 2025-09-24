@@ -30,3 +30,5 @@ regex = "1.10.5"
 bf_model = { path = "../bf-model" }
 bf_common_utils = { path = "../bf-common-utils" }
 tokio-rustls = "0.26.0"
+anyhow = "1.0.100"
+deadpool-redis = "0.22.0"
