@@ -176,7 +176,7 @@ async fn handle_market_subscriptions(
         number_of_market_id: config.max_markets,
         from_currency: currency_code.clone(),
         target_currency: currency_code,
-        conflate_ms: 100,
+        conflate_ms: 500,
         streaming_heartbeat_rate: 5000,
         market_projection: config.market_projections.clone(),
         segmentation_enabled: false,
