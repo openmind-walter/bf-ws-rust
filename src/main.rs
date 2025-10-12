@@ -3,8 +3,7 @@ use bf_common_utils::shard_key::{get_shard_hash_for, get_shard_stream};
 use bf_model::full_update::preprocess_json;
 use chrono::{DateTime, Duration, Utc};
 use futures_util::lock::Mutex;
-use futures_util::StreamExt;
-
+use futures_util::Stream;
 use bf_model::full_update::Message;
 use redis::{AsyncCommands, Commands, Connection, RedisError};
 use serde::Serialize;
@@ -14,6 +13,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 use tokio::time::{sleep, Duration as TokioDuration, timeout};
 use tokio_rustls::TlsStream;
+use tokio_stream::StreamExt;
 
 // Constants for better maintainability
 const INITIAL_DELAY_SECS: u64 = 2;
@@ -345,7 +345,7 @@ async fn subscribe_to_redis_topics(state: Arc<AppState>) {
     let mut attempt = 0;
     
     while attempt < REDIS_CONNECT_RETRY_ATTEMPTS {
-        match state.redis_client.get_async_connection().await {
+        match state.redis_client.get_connection() {
             Ok(con) => {
                 if let Err(e) = handle_redis_subscription(con).await {
                     eprintln!("Redis subscription error: {}", e);
@@ -365,18 +365,31 @@ async fn subscribe_to_redis_topics(state: Arc<AppState>) {
     }
 }
 
-async fn handle_redis_subscription(mut con: redis::aio::Connection) -> Result<(), Box<dyn std::error::Error>> {
-    let mut pubsub = con.into_pubsub();
+async fn handle_redis_subscription(mut con: Connection) -> Result<(), Box<dyn std::error::Error>> {
+    let mut pubsub = con.as_pubsub();
     let topics = ["BF_CHANGES", "RESTARTING"];
 
     for &topic in &topics {
-        pubsub.subscribe(topic).await?;
+        let _ = pubsub.subscribe(topic);
         println!("Subscribed to {}", topic);
     }
 
-    while let Some(msg) = pubsub.on_message().next().await {
-        if let Err(e) = handle_redis_message(msg).await {
-            eprintln!("Error handling Redis message: {}", e);
+    // let mut stream = pubsub.get_message();
+    // Loop to continuously get messages
+    loop {
+        // get_message() returns Result<Msg, RedisError>
+        match pubsub.get_message() {
+            Ok(msg) => {
+                if let Err(e) = handle_redis_message(msg).await {
+                    eprintln!("Error handling Redis message: {}", e);
+                    break ;
+                }
+            }
+            Err(e) => {
+                eprintln!("Error receiving Redis message: {}", e);
+                // Optional: break or continue based on error type
+                tokio::time::sleep(tokio::time::Duration::from_millis(10)).await;
+            }
         }
     }
 
