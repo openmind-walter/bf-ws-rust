@@ -129,7 +129,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Spawn Redis subscription task
     let state_clone = Arc::clone(&state);
-    tokio::spawn(subscribe_to_redis_topics(state_clone));
+    tokio::spawn(async move {let _ = subscribe_to_redis_topics(state_clone);});
 
     // Initial delay
     sleep(TokioDuration::from_secs(INITIAL_DELAY_SECS)).await;
