@@ -222,10 +222,20 @@ pub async fn subscribe(
             TokioDuration::from_secs(STREAM_READ_TIMEOUT_SECS), 
             stream_reader.read_line(&mut buf)
         ).await {
-            Ok(Ok(0)) => break, // EOF
+            // Ok(Ok(0)) => break, // EOF
             Ok(Ok(_)) => {
-                if process_line(&mut buf, &mut con, n_shards).await {
-                    break; // Exit if processing indicates failure
+                if buf.contains("FAILURE") {
+                    eprintln!("Something went wrong {}", buf) ;
+                    std::process::exit(1);
+                }
+                if buf.contains("HEARTBEAT") {
+                    buf.clear();
+                    continue;
+                }
+                if buf.contains("mcm") {
+                    process_buffer(&mut buf, &mut con, n_shards).await;
+                } else if !buf.is_empty() {
+                    println!("{}", buf);
                 }
                 buf.clear();
             }
@@ -243,24 +253,6 @@ pub async fn subscribe(
     Ok(())
 }
 
-async fn process_line(buf: &mut String, con: &mut Connection, n_shards: usize) -> bool {
-    if buf.contains("FAILURE") {
-        eprintln!("Stream failure: {}", buf);
-        return true;
-    }
-    
-    if buf.contains("HEARTBEAT") {
-        return false;
-    }
-    
-    if buf.contains("mcm") {
-        process_buffer(buf, con, n_shards).await;
-    } else if !buf.is_empty() {
-        println!("{}", buf);
-    }
-    
-    false
-}
 async fn process_buffer(buf: &mut String, con: &mut Connection, n_shards: usize) {
     let bytes = buf.as_bytes();
     let mut start = 0;
@@ -380,6 +372,7 @@ async fn handle_redis_subscription(mut con: Connection) -> Result<(), Box<dyn st
         // get_message() returns Result<Msg, RedisError>
         match pubsub.get_message() {
             Ok(msg) => {
+                println!("{:?}",msg);
                 if let Err(e) = handle_redis_message(msg).await {
                     eprintln!("Error handling Redis message: {}", e);
                     break ;
@@ -393,6 +386,7 @@ async fn handle_redis_subscription(mut con: Connection) -> Result<(), Box<dyn st
         }
     }
 
+    println!("Exiting handle_redis_subscription.");
     Ok(())
 }
 
